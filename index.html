@@ -82,6 +82,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .tb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .tb svg{width:17px;height:17px}
 .tb.on{background:var(--palm);color:var(--bg);border-color:transparent}
+.tb.del{margin-top:6px;color:#c0392b;border-color:#e7b3ab}
+.me .bub[data-sel]{cursor:pointer}
 .dots{display:inline-flex;gap:5px;padding:6px 2px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--date2);animation:bop 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -223,7 +225,7 @@ const FORMAT=`כשמסבירים הודעה, כתבי בדיוק את השורו
 תמיד תעני בפורמט הזה. אם המשתמש כבר סיפר מה נכתב או נאמר לו (גם במילה אחת כמו "נדבר"), אל תבקשי ממנו את ההודעה שוב: תסבירי מיד.
 בשאלות המשך (למשל "מה לענות?") עני קצר, באותו סגנון.
 תני הסבר אמיתי וישיר של מה שקורה. בלי משלים, בלי דימויים ובלי דוגמאות מגן או מבית ספר.`;
-const IC={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+const IC={trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
 cp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
@@ -364,7 +366,7 @@ function chatMsgHTML(m){
   if(m.audio)body+=`<button class="voice${playing===m.audio?' on':''}" type="button" data-aud="${esc(m.audio)}">${playing===m.audio?IC.pause:IC.play}<span>הודעה קולית · ${esc(dur(m.dur))}</span></button>`;
   if(m.text)body+=`<div class="tx">${esc(m.text)}</div>`;
   const ex=EXP[m.id];
-  return `<div class="msg ${mine?'me':'them'}"><div class="bub">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${!mine&&(m.text||m.audio)&&!ex?`<button class="ask" type="button" data-x="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
+  return `<div class="msg ${mine?'me':'them'}"><div class="bub"${mine?` data-sel="${esc(m.id)}" title="לחיצה למחיקה"`:''}>${body}<span class="tm">${esc(fmt(m.at))}</span></div>${mine&&selMsg===m.id?`<button class="tb del" type="button" data-del="${esc(m.id)}">${IC.trash}<span>${delSure===m.id?'בטוח? לחיצה נוספת מוחקת':'מחיקה לשנינו'}</span></button>`:''}${!mine&&(m.text||m.audio)&&!ex?`<button class="ask" type="button" data-x="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
 }
 const chatEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg><h2>פה מדברים רק שניכם</h2>
 <p>על כל הודעה אפשר ללחוץ "מה התכוונו?" ולקבל הסבר הכי פשוט שיש. ככל שתכתבו יותר, הצ'אט יכיר אתכם יותר טוב.</p>
@@ -390,6 +392,9 @@ async function delBlob(id){let n=1;try{const s=await getDoc(blobRef(id));if(s.ex
   for(let i=1;i<n;i++){try{await deleteDoc(blobRef(id+'-'+i))}catch(e){}}try{await deleteDoc(blobRef(id))}catch(e){}}
 const fileData=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 const MAXV=25*1024*1024;
+let selMsg='',delSure='';
+async function delMsg(id){const m=M.find(x=>x.id===id);if(!m||m.from!==me())return;selMsg='';delSure='';
+  try{await deleteDoc(doc(fs,'rooms',R(),'msgs',id));const bid=m.img||m.vid||m.audio;if(bid)delBlob(bid);delete EXP[id];say('')}catch(e){say(fsErr(e))}render()}
 async function postMsg(data){stickNext=true;await addDoc(collection(fs,'rooms',R(),'msgs'),{from:me(),at:Date.now(),text:'',...data})}
 async function sendChat(){
   const text=ta.value.trim();
@@ -593,6 +598,8 @@ function copyText(t,b){const sp=b.querySelector('span')||b;const old=sp.textCont
 log.onclick=e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-ex]')){const ex=EX[+b.dataset.ex];A.who=ex.who;drawChips();saveA();ta.value=ex.t;grow();sendAsk();return}
+  if(b=t.closest('[data-del]')){const id=b.dataset.del;if(delSure!==id){delSure=id;render();return}delMsg(id);return}
+  if(t.closest('button,a,audio,video'));else if(b=t.closest('[data-sel]')){const id=b.dataset.sel;selMsg=selMsg===id?'':id;delSure='';render();return}
   if(b=t.closest('[data-x]')){explainMsg(b.dataset.x);return}
   if(b=t.closest('[data-once]')){openOnce(b.dataset.once);return}
   if(b=t.closest('[data-aud]')){playVoice(b.dataset.aud);return}

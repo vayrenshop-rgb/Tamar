@@ -82,8 +82,13 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .tb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .tb svg{width:17px;height:17px}
 .tb.on{background:var(--palm);color:var(--bg);border-color:transparent}
-.tb.del{margin-top:6px;color:#c0392b;border-color:#e7b3ab}
-.me .bub[data-sel]{cursor:pointer}
+.tb.del{color:#c0392b;border-color:#e7b3ab}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts .tb{background:var(--card)}
+.acts .tb svg{width:18px;height:18px;border-radius:5px}
+.bub[data-mid]{cursor:pointer}
+.bub.sel{outline:3px solid var(--gold);outline-offset:2px}
+@media (pointer:coarse){.bub[data-mid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
 .dots{display:inline-flex;gap:5px;padding:6px 2px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--date2);animation:bop 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -366,10 +371,10 @@ function chatMsgHTML(m){
   if(m.audio)body+=`<button class="voice${playing===m.audio?' on':''}" type="button" data-aud="${esc(m.audio)}">${playing===m.audio?IC.pause:IC.play}<span>הודעה קולית · ${esc(dur(m.dur))}</span></button>`;
   if(m.text)body+=`<div class="tx">${esc(m.text)}</div>`;
   const ex=EXP[m.id];
-  return `<div class="msg ${mine?'me':'them'}"><div class="bub"${mine?` data-sel="${esc(m.id)}" title="לחיצה למחיקה"`:''}>${body}<span class="tm">${esc(fmt(m.at))}</span></div>${mine&&selMsg===m.id?`<button class="tb del" type="button" data-del="${esc(m.id)}">${IC.trash}<span>${delSure===m.id?'בטוח? לחיצה נוספת מוחקת':'מחיקה לשנינו'}</span></button>`:''}${!mine&&(m.text||m.audio)&&!ex?`<button class="ask" type="button" data-x="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
+  return `<div class="msg ${mine?'me':'them'}"><div class="bub${selMsg===m.id?' sel':''}" data-mid="${esc(m.id)}">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${selMsg===m.id?`<div class="acts">${m.text?`<button class="tb" type="button" data-act="copy" data-id="${esc(m.id)}">${IC.cp}<span>העתקה</span></button>`:''}${m.text||m.audio||(m.img&&!m.once)?`<button class="tb" type="button" data-act="ask" data-id="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${mine?`<button class="tb del" type="button" data-act="del" data-id="${esc(m.id)}">${IC.trash}<span>${delSure===m.id?'בטוח? לחיצה נוספת מוחקת':'מחיקה לשנינו'}</span></button>`:''}</div>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
 }
 const chatEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg><h2>פה מדברים רק שניכם</h2>
-<p>על כל הודעה אפשר ללחוץ "מה התכוונו?" ולקבל הסבר הכי פשוט שיש. ככל שתכתבו יותר, הצ'אט יכיר אתכם יותר טוב.</p>
+<p>לחיצה ארוכה על הודעה (במחשב: לחיצה רגילה) פותחת העתקה, מחיקה ו"מה התכוונו?". ככל שתכתבו יותר, הצ'אט יכיר אתכם יותר טוב.</p>
 <button class="btn" type="button" id="shareE">לשלוח לה את הקישור</button></div>`;
 function renderChat(){
   if(!loaded){log.innerHTML=`<div class="empty"><p>${loadNote?esc(loadNote):DOTS}</p></div>`;return}
@@ -393,6 +398,27 @@ async function delBlob(id){let n=1;try{const s=await getDoc(blobRef(id));if(s.ex
 const fileData=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 const MAXV=25*1024*1024;
 let selMsg='',delSure='';
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+function openMenu(id){selMsg=selMsg===id?'':id;delSure='';render()}
+chat.addEventListener('click',ev=>{if(selMsg&&!log.contains(ev.target)){selMsg='';delSure='';render()}});
+let lpT=0,lpX=0,lpY=0;
+log.addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-mid]');if(!b||ev.target.closest('button,a,audio,video')||!coarse())return;lpX=ev.clientX;lpY=ev.clientY;
+  lpT=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}openMenu(b.dataset.mid)},450)});
+log.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-lpX)+Math.abs(ev.clientY-lpY)>12)clearTimeout(lpT)});
+['pointerup','pointercancel'].forEach(t=>log.addEventListener(t,()=>clearTimeout(lpT)));
+log.addEventListener('contextmenu',ev=>{const b=ev.target.closest('[data-mid]');if(b){ev.preventDefault();if(!coarse())openMenu(b.dataset.mid)}});
+async function forwardAsk(id){const m=M.find(x=>x.id===id);if(!m||busy)return;selMsg='';delSure='';
+  const mine=m.from===me(),who=mine?'':nameOf(m.from);
+  tab='ask';ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render();
+  let voice;if(m.audio){try{const d=await getBlob(m.audio);voice={blob:await (await fetch(d)).blob(),dur:m.dur||0}}catch(e){}}
+  if(m.img&&!m.once){try{const d=imgCache.get(m.img)||await getBlob(m.img);if(d){pending=await (await fetch(d)).blob();showAtt()}}catch(e){}}
+  const what=m.text?`: "${m.text}"`:m.audio?' הודעה קולית (מצורפת)':' תמונה (מצורפת)';
+  ta.value=mine?`אני כתבתי ל${nameOf(partnerId())} בצ'אט שלנו${what}. איך זה נשמע לצד השני?`:`${who} כתב/ה לי בצ'אט שלנו${what}. מה ${who} התכוון/ה?`;grow();
+  sendAsk(voice)}
+const partnerId=()=>{const m=M.find(x=>x.from!==me());if(m)return m.from;const ids=Object.keys(people).filter(i=>i!==me());return ids[0]||''};
+function chatCtx(){if(!M.length)return '';const pn=nameOf(partnerId());
+  const L=M.slice(-80).map(x=>`${x.from===me()?'המשתמש':nameOf(x.from)} (${fmt(x.at)}): ${(x.text||'').slice(0,500)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.vid?' [סרטון]':''}${x.audio?' [הודעה קולית]':''}`).join('\n');
+  return `\n\nהצ'אט הפרטי של המשתמש עם ${pn} באפליקציה (מהישן לחדש). יש לך גישה אליו תמיד. תשתמשי בו כדי להבין את ההקשר ואת מה שקורה ביניהם, אבל אל תצטטי ממנו סתם:\n${L}`}
 async function delMsg(id){const m=M.find(x=>x.id===id);if(!m||m.from!==me())return;selMsg='';delSure='';
   try{await deleteDoc(doc(fs,'rooms',R(),'msgs',id));const bid=m.img||m.vid||m.audio;if(bid)delBlob(bid);delete EXP[id];say('')}catch(e){say(fsErr(e))}render()}
 async function postMsg(data){stickNext=true;await addDoc(collection(fs,'rooms',R(),'msgs'),{from:me(),at:Date.now(),text:'',...data})}
@@ -556,7 +582,7 @@ async function sendAsk(voice){
   A.msgs.push({role:'user',api,text:aud?'🎙️ הודעה קולית · '+dur(voice.dur)+(text?'\n'+text:''):(text||'(צילום מסך)'),who:A.who,sit:A.sit.trim(),img:img?URL.createObjectURL(img):null,b64,aud});
   const bot={role:'assistant',api:'',text:'',done:false};A.msgs.push(bot);const bi=A.msgs.length-1;
   ta.value='';grow();busy=true;ctrl=new AbortController();setStop(true);stickNext=true;render();
-  try{const t=await claude(buildInput(),{system:PERSONA()+'\n\n'+FORMAT,signal:ctrl.signal,onText:x=>{bot.text=x;const el=document.getElementById('t-a'+bi);if(el){el.innerHTML=sections(x);chat.scrollTop=chat.scrollHeight}}});
+  try{const t=await claude(buildInput(),{system:PERSONA()+'\n\n'+FORMAT+chatCtx(),signal:ctrl.signal,onText:x=>{bot.text=x;const el=document.getElementById('t-a'+bi);if(el){el.innerHTML=sections(x);chat.scrollTop=chat.scrollHeight}}});
     bot.text=t||bot.text;bot.api=bot.text;bot.done=true;sampleOK=true;
     remember(`המשתמש סיפר: ${A.msgs[bi-1].api}\nהעוזרת ענתה: ${bot.text}`)}
   catch(e){if(e&&e.text)bot.text=e.text;const ab=e&&e.code==='abort';
@@ -598,8 +624,12 @@ function copyText(t,b){const sp=b.querySelector('span')||b;const old=sp.textCont
 log.onclick=e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-ex]')){const ex=EX[+b.dataset.ex];A.who=ex.who;drawChips();saveA();ta.value=ex.t;grow();sendAsk();return}
-  if(b=t.closest('[data-del]')){const id=b.dataset.del;if(delSure!==id){delSure=id;render();return}delMsg(id);return}
-  if(t.closest('button,a,audio,video'));else if(b=t.closest('[data-sel]')){const id=b.dataset.sel;selMsg=selMsg===id?'':id;delSure='';render();return}
+  if(b=t.closest('[data-act]')){const id=b.dataset.id,a=b.dataset.act,m=M.find(x=>x.id===id);if(!m)return;
+    if(a==='copy'){copyText(m.text||'',b);return}
+    if(a==='del'){if(delSure!==id){delSure=id;render();return}delMsg(id);return}
+    if(a==='ask'){forwardAsk(id);return}}
+  if(!t.closest('button,a,audio,video')&&(b=t.closest('[data-mid]'))){if(!coarse()){openMenu(b.dataset.mid)}return}
+  if(selMsg&&!t.closest('.acts')){selMsg='';delSure='';render()}
   if(b=t.closest('[data-x]')){explainMsg(b.dataset.x);return}
   if(b=t.closest('[data-once]')){openOnce(b.dataset.once);return}
   if(b=t.closest('[data-aud]')){playVoice(b.dataset.aud);return}

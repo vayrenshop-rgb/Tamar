@@ -232,6 +232,7 @@ const FORMAT=`כשמסבירים הודעה, כתבי בדיוק את השורו
 בקיצור: משפט אחד, מצחיק וברור.
 מה התכוונו: הסבר אמיתי וישיר, שניים-שלושה משפטים קצרים.
 מה אפשר לעשות: רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
+תמיד תעני בפורמט הזה. אם המשתמש כבר סיפר מה נכתב או נאמר לו (גם במילה אחת כמו "נדבר"), אל תבקשי ממנו את ההודעה שוב: תסבירי מיד.
 בשאלות המשך (למשל "מה לענות?") עני קצר, באותו סגנון.
 תני הסבר אמיתי וישיר של מה שקורה. בלי משלים, בלי דימויים ובלי דוגמאות מגן או מבית ספר.`;
 const IC={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
@@ -293,7 +294,7 @@ const dur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+String
 const link=()=>location.origin+location.pathname+'#j='+b64e({r:cfg.r,c:cfg.c});
 
 /* ---------- AI (Gemini, free tier) ---------- */
-const MODELS=['gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.5-flash','gemini-flash-lite-latest'];
+const MODELS=['gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest'];
 let modelI=0;
 const toParts=c=>typeof c==='string'?[{text:c}]:c;
 async function claude(messages,{system,max=4096,onText}={}){

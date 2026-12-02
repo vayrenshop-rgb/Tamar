@@ -113,6 +113,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .ex button{text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;line-height:1.45;min-height:44px}
 .ex small{display:block;color:var(--date2);font:400 13px "Varela Round",Heebo,sans-serif;margin-bottom:2px}
 .fine{font-size:13px;color:var(--mute)}
+.tstep{display:flex;gap:12px;align-items:flex-start;margin:12px 0}.tstep .ti{font-size:22px;line-height:1.2;flex:none}.tstep b{font:400 16px "Varela Round",Heebo,sans-serif}.tstep p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mute)}
 .howto{max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .howto b{font:400 16px "Varela Round",Heebo,sans-serif;color:var(--date2)}
 .comp{background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -320,19 +321,22 @@ async function claude(messages,{system,max=4096,onText,signal}={}){
   const body=JSON.stringify({systemInstruction:{parts:[{text:system||''}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:toParts(m.content)})),generationConfig:{maxOutputTokens:max,temperature:.9}});
   for(let i=modelI;i<MODELS.length;i++){
     const url=`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[i]}:${onText?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(KEY)}`;
-    let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body,signal})}catch(e){throw {code:e&&e.name==='AbortError'?'abort':'net'}}
+    const lc=new AbortController(),onAb=()=>lc.abort();if(signal){if(signal.aborted)throw {code:'abort'};signal.addEventListener('abort',onAb,{once:true})}
+    let slow=false;const tm=setTimeout(()=>{slow=true;lc.abort()},30000);
+    let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body,signal:lc.signal})}catch(e){clearTimeout(tm);if(slow&&!(signal&&signal.aborted)&&i<MODELS.length-1)continue;throw {code:e&&e.name==='AbortError'&&!slow?'abort':'net'}}
+    clearTimeout(tm);
     if(!r.ok){let m='';try{const j=await r.json();m=j&&j.error&&j.error.message||''}catch(e){}
       if(i<MODELS.length-1&&(r.status===404||r.status>=500||r.status===429||(r.status===400&&/not found|not supported|no longer/i.test(m)))){continue}
       throw {code:r.status,message:m}}
     
     const pick=j=>((j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
-    if(!onText){const t=pick(await r.json());if(!t)throw {code:'empty'};return t}
+    if(!onText){const t=pick(await r.json());if(!t){if(i<MODELS.length-1)continue;throw {code:'empty'}}return t}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
     for(;;){let done,value;try{({done,value}=await rd.read())}catch(err){throw {code:err&&err.name==='AbortError'?'abort':'net',text}}if(done)break;buf+=dec.decode(value,{stream:true});let k;
       while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;
         let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
         const t=pick(ev);if(t){text+=t;onText(text)}}}
-    if(!text)throw {code:'empty'};
+    if(!text){if(i<MODELS.length-1)continue;throw {code:'empty'}}
     return text;
   }
   throw {code:404};
@@ -355,7 +359,9 @@ const PERSONA=()=>{const my=styles[me()]&&typeof styles[me()].notes==='string'?s
 return `השם שלך הוא ישי, והאפליקציה נקראת ישי. אתה החבר הכי מצחיק בשכונה (כשאתה מדבר על עצמך, תדבר בלשון זכר). אתה מסביר מה אנשים התכוונו בהודעות שלהם, בשפה פשוטה וברורה.
 הסגנון: כמו חבר טוב ומצחיק בוואטסאפ. סלנג ישראלי של חברים: "וואלה", "יעני", "תקשיב", "אחותי שומעת", "סאחבק", "נשמה", "חחח", "די נו", "על החיים". קליל ומצחיק, מדבר חופשי כמו חבר אמיתי: מותר לקלל כשזה מתאים ומוסיף לטון, למשל "פאק", "שיט", "איזה כלב הוא יצא", "מה הקטע שלו". לא בכל משפט, רק כשזה טבעי. אבל אף פעם לא מעליב את המשתמש, לא לועג לו, ולא משתמש בקללות גזעניות או משפילות.
 ${ADDR[effAddr()]}
+מי זה מי: ${String(ME&&ME.name||'').trim()?`המשתמש שמדבר איתך עכשיו הוא ${String(ME.name).trim()}. `:''}תמר היא בת: כשמדברים עליה או אליה, תמיד לשון נקבה ("היא כתבה", "היא התכוונה"). ישי (המשתמש, לא אתה הבוט) הוא בן: עליו ואליו תמיד לשון זכר ("הוא כתב", "הוא התכוון"). על כל אדם אחר, תבין את המגדר לפי השם, לפי איך שהמשתמש מדבר עליו ("היא אמרה לי", "הוא שלח") ולפי מה ששמור בזיכרון. אם באמת לא ברור, תשאל בקצרה או תנסח בלי מגדר. אף פעם לא לכתוב "כתב/ה" או "החבר/ה".
 חשוב מאוד: תפנה אל המשתמש תמיד במין הנכון. אל תפנה לבחורה בלשון זכר ואל תפנה לבחור בלשון נקבה.
+אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. לחיצה על המיקרופון = הכתבה (מדברים והוא כותב), לחיצה ארוכה עליו בצ'אט = הקלטה קולית. לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו.
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
@@ -431,12 +437,13 @@ log.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-lpX)+Math.abs(ev.
 ['pointerup','pointercancel'].forEach(t=>log.addEventListener(t,()=>clearTimeout(lpT)));
 log.addEventListener('contextmenu',ev=>{const b=ev.target.closest('[data-mid]');if(b){ev.preventDefault();if(!coarse())openMenu(b.dataset.mid)}});
 async function forwardAsk(id){const m=M.find(x=>x.id===id);if(!m||busy)return;selMsg='';delSure='';
-  const mine=m.from===me(),who=mine?'':nameOf(m.from);
+  ls.set('tamar-intro',true);if(A.intro){A.intro=false;if(A.msgs.length===1&&A.msgs[0].role==='assistant')A.msgs=[];saveA()}
+  const mine=m.from===me(),who=mine?'':(nameOf(m.from)==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(m.from)),wf=/^תמר/.test(who);
   tab='ask';ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render();
   let voice;if(m.audio){try{const d=await getBlob(m.audio);voice={blob:await (await fetch(d)).blob(),dur:m.dur||0}}catch(e){}}
   if(m.img&&!m.once){try{const d=imgCache.get(m.img)||await getBlob(m.img);if(d){pending=await (await fetch(d)).blob();showAtt()}}catch(e){}}
   const what=m.text?`: "${m.text}"`:m.audio?' הודעה קולית (מצורפת)':' תמונה (מצורפת)';
-  ta.value=mine?`אני כתבתי ל${nameOf(partnerId())} בצ'אט שלנו${what}. איך זה נשמע לצד השני?`:`${who} כתב/ה לי בצ'אט שלנו${what}. מה ${who} התכוון/ה?`;grow();
+  ta.value=mine?`אני כתבתי ל${nameOf(partnerId())} בצ'אט שלנו${what}. איך זה נשמע לצד השני?`:`${who} ${wf?'כתבה':'כתב'} לי בצ'אט שלנו${what}. מה ${wf?'היא התכוונה':'הוא התכוון'}?`;grow();
   sendAsk(voice)}
 const partnerId=()=>{const m=M.find(x=>x.from!==me());if(m)return m.from;const ids=Object.keys(people).filter(i=>i!==me());return ids[0]||''};
 function chatCtx(){if(!M.length)return '';const pn=nameOf(partnerId());
@@ -455,7 +462,7 @@ async function sendChat(){
     if(img&&isVid(img)){if(img.size>MAXV)throw {code:'too_big_v'};say('שולח את הסרטון…');let d=await fileData(img);if(!d.startsWith('data:video/'))d='data:video/mp4;base64,'+d.split(',')[1];const id=await putBlob(d);data.vid=id;if(isOnce){data.once=true;data.views=0}say('')}
     else if(img){const d=await toDataURL(img);const id=await putBlob(d);if(!isOnce)imgCache.set(id,d);data.img=id;if(isOnce){data.once=true;data.views=0}}
     await postMsg(data);taskSent();
-  }catch(e){ta.value=text;grow();if(img){pending=img;once=isOnce;showAtt()}say(e&&e.code==='too_big_v'?'הסרטון גדול מדי. אפשר עד 25MB, בערך דקה של וידאו.':e&&e.code==='too_big'?'התמונה גדולה מדי.':fsErr(e))}
+  }catch(e){ta.value=text;grow();if(img){pending=img;once=isOnce;showAtt()}say(e&&e.code==='too_big_v'?'הסרטון גדול מדי. אפשר עד 25MB, בערך דקה של וידאו.':e&&e.code==='too_big'?'התמונה גדולה מדי.':e&&e.code==='img_dec'?'הטלפון שמר את התמונה בפורמט שהדפדפן לא יודע לפתוח (כנראה HEIC). אפשר לשלוח צילום מסך שלה, או בהגדרות המצלמה לכבות "תמונות ביעילות גבוהה".':fsErr(e))}
   busy=false;sendB.disabled=false;
 }
 async function openOnce(id){
@@ -559,7 +566,7 @@ ${fresh.slice(-60).map(m=>'- '+m.text.slice(0,300)).join('\n')}
 }
 let lt=0;const learnSoon=()=>{clearTimeout(lt);lt=setTimeout(()=>learnMaybe(false),4000)};
 function renderLearn(){
-  if(sheet.hidden||sheetMode==='task')return;if(document.activeElement&&document.activeElement.id==='memT')return;
+  if(sheet.hidden||sheetMode==='task'||sheetMode==='tour')return;if(document.activeElement&&document.activeElement.id==='memT')return;
   const ids=[...new Set([me(),...M.map(m=>m.from)].filter(Boolean))];
   const cards=ids.map(id=>{const st=styles[id];const n=st&&typeof st.notes==='string'?st.notes:'';
     return `<div class="card"><b>${id===me()?'איך אני כותב/ת':'איך '+esc(nameOf(id))+' כותב/ת'}</b><p>${n?esc(n):'עוד לא למדתי. עוד כמה הודעות בצ\'אט וזה יגיע.'}</p></div>`}).join('');
@@ -623,8 +630,23 @@ const TASKS=[["send", "אבטיח", "תשלחי ל{p} את המילה \"אבטי
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function taskToday(){let h=0;const s=today()+'|'+(me()||'x');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const t=TASKS[h%TASKS.length];
   const fem=effAddr()!=='bro';const p=nameOf(partnerId())==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(partnerId());
-  return {type:t[0],fill:t[1],text:(fem?t[2]:t[3]).replace(/\{p\}/g,p)}}
+  let x=fem?t[2]:t[3];if(!fem&&/^תמר/.test(p)&&FEMP[x])x=FEMP[x];
+  return {type:t[0],fill:t[1],text:x.replace(/\{p\}/g,p)}}
+const FEMP={"תשאל את {p} מה הדבר האחרון שהצחיק אותו.": "תשאל את {p} מה הדבר האחרון שהצחיק אותה.", "תשלח ל{p} רק את המילה \"פינגווין\" ותראה מה הוא עונה.": "תשלח ל{p} רק את המילה \"פינגווין\" ותראה מה היא עונה.", "תמציא ל{p} כינוי חדש ותשלח לו.": "תמציא ל{p} כינוי חדש ותשלח לה.", "תכתוב ל{p} הודעה רק באימוג'ים ותראה אם הוא מבין.": "תכתוב ל{p} הודעה רק באימוג'ים ותראה אם היא מבינה.", "תשאל את {p} מה הוא היה עושה עם מיליון שקל מחר בבוקר.": "תשאל את {p} מה היא הייתה עושה עם מיליון שקל מחר בבוקר.", "תשאל את {p} איזה שיר תקוע לו בראש.": "תשאל את {p} איזה שיר תקוע לה בראש.", "תשאל את {p} מה הדבר הכי מביך שקרה לו השבוע.": "תשאל את {p} מה הדבר הכי מביך שקרה לה השבוע.", "תשאל את {p} איזה מאכל הוא היה אוכל כל יום עד סוף החיים.": "תשאל את {p} איזה מאכל היא הייתה אוכלת כל יום עד סוף החיים.", "תשאל את {p} לאן הוא היה טס עכשיו אם הכרטיס חינם.": "תשאל את {p} לאן היא הייתה טסה עכשיו אם הכרטיס חינם.", "תשאל את {p} איזה כוח-על הוא היה בוחר.": "תשאל את {p} איזה כוח-על היא הייתה בוחרת.", "תשאל את {p} מה הדבר הראשון שהוא חשב עליך.": "תשאל את {p} מה הדבר הראשון שהיא חשבה עליך.", "תשאל את {p} איזו המצאה הוא היה מבטל מהעולם.": "תשאל את {p} איזו המצאה היא הייתה מבטלת מהעולם.", "תשלח ל{p} \"בננה\" ותענה \"בננה\" על כל מה שהוא כותב, 3 פעמים.": "תשלח ל{p} \"בננה\" ותענה \"בננה\" על כל מה שהיא כותבת, 3 פעמים.", "תשאל את {p} מה הכי מעצבן אותו באנשים.": "תשאל את {p} מה הכי מעצבן אותה באנשים."};
 let TS=ls.get('tamar-task',{});if(TS.day!==today())TS={day:today()};
+function renderTour(){const f=effAddr()!=='bro',n=esc(String(ME&&ME.name||'').trim().split(/\s+/)[0]||'');
+  const S=(i,t,d)=>`<div class="tstep"><span class="ti">${i}</span><div><b>${t}</b><p>${d}</p></div></div>`;
+  pane.innerHTML=`<h3>${f?'ברוכה הבאה':'ברוך הבא'} ${n}! 👋</h3><p class="fine">ככה זה עובד, דקה וסיימנו:</p>
+${S('💬',"הצ'אט שלנו","צ'אט פרטי רק לשניים. כותבים הודעה ושולחים עם החץ.")}
+${S('📎','תמונות וסרטונים',`לוחצים על כפתור התמונה ליד התיבה ובוחרים מהגלריה. אפשר ללחוץ "להפוך לחד-פעמי" ואז רואים אותה רק פעמיים.`)}
+${S('🎙️','קול',`לחיצה על המיקרופון: מדברים והוא כותב בשבילך. לחיצה ארוכה עליו בצ'אט: הקלטה קולית.`)}
+${S('👆','לחיצה ארוכה על הודעה',`נפתח תפריט: העתקה, "מה התכוונו?" (ישי מסביר אותה) או מחיקה לשנינו.`)}
+${S('🤔','מה התכוונו?',`מדביקים הודעה או צילום מסך ממישהו, וישי מסביר מה הוא רצה ומה כדאי לענות. הוא זוכר אנשים ופרטים, ואפשר גם לשאול אותו איך משתמשים באתר.`)}
+${S('🎯','משימה יומית',`הכפתור עם המטרה למעלה. כל יום משימה קטנה ומצחיקה. נקודה אדומה = יש משימה שעוד לא עשית.`)}
+${S('💡','מה ישי למד',`הכפתור עם המנורה: מה ישי זוכר, איך לפנות אליך, והקישור הסודי.`)}
+${S('🔴','הודעות חדשות',`טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שעוד לא קראת.`)}
+<div class="prow"><button class="btn" type="button" id="closeSheet">יאללה, הבנתי</button></div>`}
+function maybeTour(){if(!ME||ls.get('tamar-tour2',false))return;ls.set('tamar-tour2',true);sheetMode='tour';sheet.hidden=false;renderTour()}
 let sheetMode='';
 function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&!TS.st);if(!sheet.hidden&&sheetMode==='task')renderTaskSheet()}
 function renderTaskSheet(){if(!ME)return;const t=taskToday(),fem=effAddr()!=='bro';
@@ -693,7 +715,7 @@ log.onclick=e=>{
   if(b=t.closest('.spk')){speak(b.dataset.k);return}
   if(b=t.closest('.cp')){copyText(textOf(b.dataset.k),b);return}
   if(b=t.closest('.cl')){delete EXP[b.dataset.k.slice(1)];saveExp();render();return}
-  if(t.closest('#shareE')){sheet.hidden=false;renderLearn()}
+  if(t.closest('#shareE')){sheetMode='learn';sheet.hidden=false;renderLearn()}
 };
 const SEND_IC=sendB.innerHTML,STOP_IC='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 function setStop(on){sendB.innerHTML=on?STOP_IC:SEND_IC;sendB.setAttribute('aria-label',on?'עצירה':'שליחה');sendB.classList.toggle('stop',on);sendB.disabled=false}
@@ -733,9 +755,10 @@ sheet.onclick=async e=>{
 };
 $('#new').onclick=()=>{if(busy)return;window.speechSynthesis&&speechSynthesis.cancel();spk='';A.msgs=[];saveA();say('');render()};
 
-const loadImg=f=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+const loadImg=async f=>{if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{return await createImageBitmap(f)}catch(e2){}}}
+  return await new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>res(i);i.onerror=()=>rej({code:'img_dec'});i.src=u})};
 function draw(i,max){const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c}
-async function toDataURL(f,cap=650000){const i=await loadImg(f);let max=1400,q=.82,out='';
+async function toDataURL(f,cap=650000){let i;try{i=await loadImg(f)}catch(e){throw {code:'img_dec'}}let max=1400,q=.82,out='';
   for(let n=0;n<8;n++){out=draw(i,max).toDataURL('image/jpeg',q);if(out.length<cap)break;max*=.82;q=Math.max(.45,q-.07)}
   if(out.length>cap*1.1)throw {code:'too_big'};return out}
 attB.onclick=()=>file.click();
@@ -801,7 +824,7 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({co
 let started=false;
 function startApp(){
   if(started)return;started=true;
-  syncUI();render();
+  syncUI();render();maybeTour();
   const timer=setTimeout(()=>{if(!loaded){loadNote='לא מצליחה להגיע לצ\'אט כרגע. בדקו את החיבור.';render()}},10000);
   onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(300)),snap=>{
     clearTimeout(timer);loaded=true;loadNote='';

@@ -32,7 +32,9 @@ input,textarea{font:16px Heebo,sans-serif;color:var(--ink)}
 h1{font:400 26px/1.05 "Varela Round",Heebo,sans-serif;margin:0}
 .hb{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(255,243,226,.35);background:transparent;color:#fff3e2;display:grid;place-items:center}
 .hb svg{width:20px;height:20px}
-#learnB{margin-inline-start:auto}
+#taskB{margin-inline-start:auto;position:relative}
+#taskB .dot{position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:#ff5a3c;border:2px solid var(--date)}
+.taskcard p{font:400 20px/1.4 "Varela Round",Heebo,sans-serif;margin:6px 0 0;white-space:normal}
 .tabs{display:flex;gap:6px;padding-bottom:10px}
 .tabs button{flex:1;min-height:42px;border-radius:999px;border:0;background:rgba(255,243,226,.12);color:#fff3e2;font:400 15px "Varela Round",Heebo,sans-serif}
 .tabs button[aria-selected=true]{background:var(--gold);color:#3a1a08}
@@ -109,6 +111,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .ex button{text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;line-height:1.45;min-height:44px}
 .ex small{display:block;color:var(--date2);font:400 13px "Varela Round",Heebo,sans-serif;margin-bottom:2px}
 .fine{font-size:13px;color:var(--mute)}
+.howto{max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.howto b{font:400 16px "Varela Round",Heebo,sans-serif;color:var(--date2)}
 .comp{background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .comp .in{padding-block:10px;display:grid;gap:8px}
 .att{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--mute)}
@@ -178,6 +182,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <div class="bar">
 <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#boy"/></svg>
 <h1>ישי</h1>
+<button class="hb" id="taskB" type="button" aria-label="המשימה היומית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><i class="dot" hidden></i></button>
 <button class="hb" id="learnB" type="button" aria-label="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
 <button class="hb" id="new" type="button" aria-label="שיחה חדשה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
@@ -232,12 +237,13 @@ const EX=[
 const LABELS=['שמעתי','קראתי','אני איתך','מה עושים מכאן','בקיצור','מה התכוונו','מה מרגישים','כמו בגן','מה אפשר לעשות'];
 const CLS={'שמעתי':'read','קראתי':'read','אני איתך':'big','מה עושים מכאן':'do','בקיצור':'big','כמו בגן':'like','מה אפשר לעשות':'do'};
 const ADDR={bro:'פני אל המשתמש בלשון זכר, כמו לאח: "אחי", "סאחבק", "אחי היקר".',sis:'פני אל המשתמשת בלשון נקבה, כמו לאחות: "אחותי", "אחותי שומעת", "נשמה".',auto:'נחשי לפי איך שהמשתמש כותב אם לפנות בלשון זכר ("אחי", "סאחבק") או נקבה ("אחותי שומעת"). אם לא ברור: "נשמה" ולשון רבים.'};
-const FORMAT=`כשמסבירים הודעה, כתבי בדיוק את השורות האלה, כל אחת בשורה חדשה, בלי כוכביות, בלי סולמיות ובלי רשימות:
-אני איתך: קודם כל מזדהים עם המשתמש ועם מה שהוא מרגיש, משפט או שניים, כמו חבר אמיתי ("פאק, איזה באסה, הייתי מתעצבן בדיוק כמוך").
-מה התכוונו: הסבר אמיתי וישיר של מה שהבן אדם השני מתכוון, שניים-שלושה משפטים קצרים.
-מה עושים מכאן: רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
-תמיד תעני בפורמט הזה. אם המשתמש כבר סיפר מה נכתב או נאמר לו (גם במילה אחת כמו "נדבר"), אל תבקשי ממנו את ההודעה שוב: תסבירי מיד.
-בשאלות המשך (למשל "מה לענות?") עני קצר, באותו סגנון.
+const FORMAT=`כשמסבירים הודעה, תכתוב שלוש פסקאות קצרות, כל אחת בשורה נפרדת, בלי כותרות, בלי תוויות (לא לכתוב "מה התכוונו:" וכדומה), בלי כוכביות ובלי רשימות:
+פסקה ראשונה: קודם כל להזדהות עם מה שהמשתמש מרגיש, משפט או שניים, כמו חבר אמיתי ("פאק, איזה באסה, הייתי מתעצבן בדיוק כמוך").
+פסקה שנייה: הסבר אמיתי וישיר של מה שהבן אדם השני מתכוון, שניים-שלושה משפטים קצרים.
+פסקה שלישית: מה עושים מכאן, רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
+תמיד תענה במבנה הזה. אם המשתמש כבר סיפר מה נכתב או נאמר לו (גם במילה אחת כמו "נדבר"), אל תבקשי ממנו את ההודעה שוב: תסבירי מיד.
+בשאלות המשך (למשל "מה לענות?") תענה קצר, באותו סגנון.
+בתחילת שיחה חדשה, אם אתה לא יודע מי זה האדם השני בשביל המשתמש או מה הקשר ביניהם, תשאל קודם שאלה קצרה אחת או שתיים (למשל "מי זה בשבילך?", "קרה משהו ביניכם לאחרונה?") ורק אחרי התשובה תסביר. אם כבר ברור, תסביר מיד.
 תני הסבר אמיתי וישיר של מה שקורה. בלי משלים, בלי דימויים ובלי דוגמאות מגן או מבית ספר.`;
 const IC={trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
 cp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
@@ -253,6 +259,7 @@ let tab=ls.get('tamar-tab','chat')==='ask'?'ask':'chat';
 let A=ls.get('tamar-ask',null);if(!A||!Array.isArray(A.msgs))A={who:'',sit:'',msgs:[]};
 let EXP=ls.get('tamar-exp',{});if(!EXP||typeof EXP!=='object')EXP={};
 let addr=ls.get('tamar-addr','auto');if(!ADDR[addr])addr='auto';
+const effAddr=()=>addr!=='auto'?addr:(/^תמר/.test(ME&&ME.name||'')?'sis':/^ישי/.test(ME&&ME.name||'')?'bro':'auto');
 let cfg=ls.get('tamar-cfg',null),ME=ls.get('tamar-me',null);
 let fs=null,KEY='',M=[],people={},styles={},loaded=false,loadNote='',viewing=null,learning=false,stickNext=false,busy=false,pending=null,once=false,spk='',sampleOK=false,canWrite=true;
 const imgCache=new Map(),fetching=new Set(),cleaned=new Set();
@@ -341,7 +348,8 @@ const fsErr=e=>{const c=e&&e.code||'';
 const PERSONA=()=>{const my=styles[me()]&&typeof styles[me()].notes==='string'?styles[me()].notes:'';
 return `השם שלך הוא ישי, והאפליקציה נקראת ישי. אתה החבר הכי מצחיק בשכונה (כשאתה מדבר על עצמך, תדבר בלשון זכר). אתה מסביר מה אנשים התכוונו בהודעות שלהם, בשפה פשוטה וברורה.
 הסגנון: כמו חבר טוב ומצחיק בוואטסאפ. סלנג ישראלי של חברים: "וואלה", "יעני", "תקשיב", "אחותי שומעת", "סאחבק", "נשמה", "חחח", "די נו", "על החיים". קליל ומצחיק, מדבר חופשי כמו חבר אמיתי: מותר לקלל כשזה מתאים ומוסיף לטון, למשל "פאק", "שיט", "איזה כלב הוא יצא", "מה הקטע שלו". לא בכל משפט, רק כשזה טבעי. אבל אף פעם לא מעליב את המשתמש, לא לועג לו, ולא משתמש בקללות גזעניות או משפילות.
-${ADDR[addr]}
+${ADDR[effAddr()]}
+חשוב מאוד: תפנה אל המשתמש תמיד במין הנכון. אל תפנה לבחורה בלשון זכר ואל תפנה לבחור בלשון נקבה.
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
@@ -545,7 +553,7 @@ ${fresh.slice(-60).map(m=>'- '+m.text.slice(0,300)).join('\n')}
 }
 let lt=0;const learnSoon=()=>{clearTimeout(lt);lt=setTimeout(()=>learnMaybe(false),4000)};
 function renderLearn(){
-  if(sheet.hidden)return;if(document.activeElement&&document.activeElement.id==='memT')return;
+  if(sheet.hidden||sheetMode==='task')return;if(document.activeElement&&document.activeElement.id==='memT')return;
   const ids=[...new Set([me(),...M.map(m=>m.from)].filter(Boolean))];
   const cards=ids.map(id=>{const st=styles[id];const n=st&&typeof st.notes==='string'?st.notes:'';
     return `<div class="card"><b>${id===me()?'איך אני כותב/ת':'איך '+esc(nameOf(id))+' כותב/ת'}</b><p>${n?esc(n):'עוד לא למדתי. עוד כמה הודעות בצ\'אט וזה יגיע.'}</p></div>`}).join('');
@@ -563,7 +571,7 @@ function renderLearn(){
 
 /* ---------- ask Tamar (private) ---------- */
 const askEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg>
-<h2>יעני, מה הוא רצה?</h2><p>ספרו לי עם מי מדובר, מה קרה, ומה נכתב או נאמר. ואני אסביר לך בדיוק מה עבר לו בראש.</p>
+${ls.get('tamar-addr-set',false)?'':`<div class="howto" style="margin:0 auto 16px;text-align:center"><b>רגע לפני שמתחילים, איך לפנות אליך?</b><div class="prow" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-g="sis">אני בת</button><button class="btn" type="button" data-g="bro">אני בן</button></div></div>`}<h2>יעני, מה הוא רצה?</h2><p>ספרו לי עם מי מדובר, מה קרה, ומה נכתב או נאמר. ואני אסביר לך בדיוק מה עבר לו בראש.</p>
 <div class="ex">${EX.map((x,i)=>`<button type="button" data-ex="${i}"><small>${esc(x.who)}</small>${esc(x.t)}</button>`).join('')}</div>
 <p class="fine">ההסבר הוא ניחוש של חברה. אתם מכירים את האנשים שלכם הכי טוב.</p></div>`;
 function renderAsk(){
@@ -604,15 +612,20 @@ async function sendAsk(voice){
 const TASKS=[["send", "אבטיח", "תשלחי ל{p} את המילה \"אבטיח\". בלי שום הסבר.", "תשלח ל{p} את המילה \"אבטיח\". בלי שום הסבר."], ["send", "אם היית חיה, איזו חיה היית?", "תשאלי את {p}: \"אם היית חיה, איזו חיה היית?\"", "תשאל את {p}: \"אם היית חיה, איזו חיה היית?\""], ["photo", "", "תשלחי ל{p} תמונה של הדבר הכי מכוער שיש לידך עכשיו.", "תשלח ל{p} תמונה של הדבר הכי מכוער שיש לידך עכשיו."], ["voice", "", "תקליטי ל{p} הודעה קולית שבה את שרה שיר ילדים.", "תקליט ל{p} הודעה קולית שבה אתה שר שיר ילדים."], ["send", "", "תתארי ל{p} את היום שלך רק ב-3 אימוג'ים.", "תתאר ל{p} את היום שלך רק ב-3 אימוג'ים."], ["send", "מה הדבר האחרון שהצחיק אותך?", "תשאלי את {p} מה הדבר האחרון שהצחיק אותו.", "תשאל את {p} מה הדבר האחרון שהצחיק אותו."], ["send", "פינגווין", "תשלחי ל{p} רק את המילה \"פינגווין\" ותראי מה הוא עונה.", "תשלח ל{p} רק את המילה \"פינגווין\" ותראה מה הוא עונה."], ["send", "היום שלי מקבל ציון: ", "תני ל{p} ציון מ-1 עד 10 על היום שלך. בלי הסבר.", "תן ל{p} ציון מ-1 עד 10 על היום שלך. בלי הסבר."], ["photo", "", "תשלחי ל{p} תמונה של מה שאת אוכלת או שותה עכשיו.", "תשלח ל{p} תמונה של מה שאתה אוכל או שותה עכשיו."], ["send", "פיצה או שווארמה? תשובה אחת בלבד", "תשאלי את {p}: \"פיצה או שווארמה?\" ותדרשי תשובה אחת.", "תשאל את {p}: \"פיצה או שווארמה?\" ותדרוש תשובה אחת."], ["send", "מהיום קוראים לך ", "תמציאי ל{p} כינוי חדש ותשלחי לו.", "תמציא ל{p} כינוי חדש ותשלח לו."], ["send", "", "תכתבי ל{p} הודעה רק באימוג'ים ותראי אם הוא מבין.", "תכתוב ל{p} הודעה רק באימוג'ים ותראה אם הוא מבין."], ["send", "מה היית עושה עם מיליון שקל מחר בבוקר?", "תשאלי את {p} מה הוא היה עושה עם מיליון שקל מחר בבוקר.", "תשאל את {p} מה הוא היה עושה עם מיליון שקל מחר בבוקר."], ["photo", "", "תשלחי ל{p} סלפי עם הפרצוף הכי מוזר שאת מסוגלת.", "תשלח ל{p} סלפי עם הפרצוף הכי מוזר שאתה מסוגל."], ["send", "אני מודה ש", "תכתבי ל{p} משפט אחד שמתחיל ב\"אני מודה ש...\".", "תכתוב ל{p} משפט אחד שמתחיל ב\"אני מודה ש...\"."], ["send", "איזה שיר תקוע לך בראש עכשיו?", "תשאלי את {p} איזה שיר תקוע לו בראש.", "תשאל את {p} איזה שיר תקוע לו בראש."], ["send", "אם היינו בסרט, איזה ז'אנר זה היה?", "תשאלי את {p}: \"אם היינו בסרט, איזה ז'אנר זה היה?\"", "תשאל את {p}: \"אם היינו בסרט, איזה ז'אנר זה היה?\""], ["voice", "", "תקליטי ל{p} הודעה קולית במבטא הכי מצחיק שיש לך.", "תקליט ל{p} הודעה קולית במבטא הכי מצחיק שיש לך."], ["send", "מה הדבר הכי מביך שקרה לך השבוע?", "תשאלי את {p} מה הדבר הכי מביך שקרה לו השבוע.", "תשאל את {p} מה הדבר הכי מביך שקרה לו השבוע."], ["photo", "", "תשלחי ל{p} תמונה של השמיים עכשיו.", "תשלח ל{p} תמונה של השמיים עכשיו."], ["send", "", "תכתבי ל{p} מחמאה אחת מוזרה אבל אמיתית.", "תכתוב ל{p} מחמאה אחת מוזרה אבל אמיתית."], ["send", "חתולים או כלבים?", "תשאלי את {p} \"חתולים או כלבים?\" ותתווכחי איתו על התשובה.", "תשאל את {p} \"חתולים או כלבים?\" ותתווכח איתו על התשובה."], ["send", "חציל", "תשלחי ל{p} רק את המילה \"חציל\". בלי הקשר.", "תשלח ל{p} רק את המילה \"חציל\". בלי הקשר."], ["send", "איזה מאכל היית אוכל כל יום עד סוף החיים?", "תשאלי את {p} איזה מאכל הוא היה אוכל כל יום עד סוף החיים.", "תשאל את {p} איזה מאכל הוא היה אוכל כל יום עד סוף החיים."], ["send", "בוקר טוב!!! ", "תשלחי ל{p} את ה\"בוקר טוב\" הכי דרמטי שאפשר.", "תשלח ל{p} את ה\"בוקר טוב\" הכי דרמטי שאפשר."], ["send", "אם הכרטיס חינם, לאן היית טס עכשיו?", "תשאלי את {p} לאן הוא היה טס עכשיו אם הכרטיס חינם.", "תשאל את {p} לאן הוא היה טס עכשיו אם הכרטיס חינם."], ["send", "היה לי חלום מוזר: ", "תספרי ל{p} על חלום מוזר שהיה לך.", "תספר ל{p} על חלום מוזר שהיה לך."], ["send", "איזה כוח-על היית בוחר?", "תשאלי את {p} איזה כוח-על הוא היה בוחר.", "תשאל את {p} איזה כוח-על הוא היה בוחר."], ["voice", "", "תקליטי ל{p} 5 שניות של צחוק מזויף.", "תקליט ל{p} 5 שניות של צחוק מזויף."], ["send", "מה הדבר הראשון שחשבת עליי?", "תשאלי את {p} מה הדבר הראשון שהוא חשב עלייך.", "תשאל את {p} מה הדבר הראשון שהוא חשב עליך."], ["send", "עובדה מוזרה: ", "תספרי ל{p} עובדה מוזרה שאת יודעת.", "תספר ל{p} עובדה מוזרה שאתה יודע."], ["send", "אם היית יכול לבטל מצאה אחת בעולם, מה היית מבטל?", "תשאלי את {p} איזו המצאה הוא היה מבטל מהעולם.", "תשאל את {p} איזו המצאה הוא היה מבטל מהעולם."], ["photo", "", "תשלחי ל{p} תמונה של הנעליים שלך עכשיו.", "תשלח ל{p} תמונה של הנעליים שלך עכשיו."], ["send", "תתאר לי את עצמך ב-3 מילים", "תבקשי מ{p} לתאר את עצמו ב-3 מילים.", "תבקש מ{p} לתאר את עצמו ב-3 מילים."], ["send", "בננה", "תשלחי ל{p} \"בננה\" ותעני \"בננה\" על כל מה שהוא כותב, 3 פעמים.", "תשלח ל{p} \"בננה\" ותענה \"בננה\" על כל מה שהוא כותב, 3 פעמים."], ["send", "מה הכי מעצבן אותך באנשים?", "תשאלי את {p} מה הכי מעצבן אותו באנשים.", "תשאל את {p} מה הכי מעצבן אותו באנשים."]];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function taskToday(){let h=0;const s=today()+'|'+(me()||'x');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const t=TASKS[h%TASKS.length];
-  const fem=addr==='sis'||(addr==='auto'&&!/^ישי/.test(ME&&ME.name||''));const p=nameOf(partnerId())==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(partnerId());
+  const fem=effAddr()!=='bro';const p=nameOf(partnerId())==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(partnerId());
   return {type:t[0],fill:t[1],text:(fem?t[2]:t[3]).replace(/\{p\}/g,p)}}
 let TS=ls.get('tamar-task',{});if(TS.day!==today())TS={day:today()};
-function renderTask(){const box=$('#task');if(tab!=='chat'||!ME||TS.st==='done'||TS.st==='skip'){box.hidden=true;return}
-  const t=taskToday(),fem=addr==='sis'||(addr==='auto'&&!/^ישי/.test(ME.name||''));box.hidden=false;
-  $('#taskIn').innerHTML=TS.st==='doing'?`<b>המשימה של היום</b><p>${esc(t.text)}</p><div class="row2"><span class="fine">כשתשלח${fem?'י':''} הודעה בצ'אט, המשימה תסומן כבוצעה ✅</span></div>`
-   :`<b>היי ${esc(ME.name||'')}! המשימה של היום</b><p>${esc(t.text)}</p><div class="row2"><button class="btn" type="button" id="tGo">יאללה, בוא נעשה את המשימה</button><button class="btn ghost" type="button" id="tNo">${fem?'אני גמורה מהעייפות, אין לי כוח':'אני גמור מהעייפות, אין לי כוח'}</button></div>`}
+let sheetMode='';
+function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&!TS.st);if(!sheet.hidden&&sheetMode==='task')renderTaskSheet()}
+function renderTaskSheet(){if(!ME)return;const t=taskToday(),fem=effAddr()!=='bro';
+  const body=TS.st==='done'?`<p class="fine" style="margin-top:12px">✅ ביצעת את המשימה של היום! מחר מחכה משימה חדשה.</p>`
+   :TS.st==='skip'?`<p class="fine" style="margin-top:12px">😴 היום נחים. מחר מחכה משימה חדשה.</p>`
+   :TS.st==='doing'?`<p class="fine" style="margin-top:12px">כשתשלח${fem?'י':''} הודעה בצ'אט, המשימה תסומן כבוצעה ✅</p>`
+   :`<div class="prow"><button class="btn" type="button" id="tGo">יאללה, בוא נעשה את המשימה</button><button class="btn ghost" type="button" id="tNo">${fem?'אני גמורה מהעייפות, אין לי כוח':'אני גמור מהעייפות, אין לי כוח'}</button></div>`;
+  pane.innerHTML=`<h3>🎯 המשימה של היום</h3><p class="fine">היי ${esc(ME.name||'')}! כל יום משימה חדשה.</p><div class="card taskcard"><p>${esc(t.text)}</p></div>${body}<div class="prow"><button class="btn ghost" type="button" id="closeSheet">סגירה</button></div>`}
+$('#taskB').onclick=()=>{sheetMode='task';sheet.hidden=false;renderTaskSheet()};
 document.addEventListener('click',ev=>{
-  if(ev.target.closest('#tGo')){const t=taskToday();TS.st='doing';ls.set('tamar-task',TS);renderTask();
+  if(ev.target.closest('#tGo')){const t=taskToday();TS.st='doing';ls.set('tamar-task',TS);sheet.hidden=true;if(tab!=='chat'){tab='chat';ls.set('tamar-tab',tab);syncUI();render()}renderTask();
     if(t.type==='photo'){attB.click()}else if(t.type==='voice'){say('לחיצה ארוכה על המיקרופון מקליטה הודעה קולית.');mic.focus()}else{ta.value=t.fill;grow();ta.focus()}return}
   if(ev.target.closest('#tNo')){TS.st='skip';ls.set('tamar-task',TS);renderTask();say('סבבה, תנוחו. מחר מחכה משימה חדשה 😴')}});
 function taskSent(){if(TS.st==='doing'){TS.st='done';ls.set('tamar-task',TS);renderTask();say('משימה הושלמה! ✅ כל הכבוד')}}
@@ -655,6 +668,7 @@ log.onclick=e=>{
     if(a==='ask'){forwardAsk(id);return}}
   if(!t.closest('button,a,audio,video')&&(b=t.closest('[data-mid]'))){if(!coarse()){openMenu(b.dataset.mid)}return}
   if(selMsg&&!t.closest('.acts')){selMsg='';delSure='';render()}
+  if(b=t.closest('[data-g]')){addr=b.dataset.g;ls.set('tamar-addr',addr);ls.set('tamar-addr-set',true);renderTask();render();return}
   if(b=t.closest('[data-x]')){explainMsg(b.dataset.x);return}
   if(b=t.closest('[data-once]')){openOnce(b.dataset.once);return}
   if(b=t.closest('[data-aud]')){playVoice(b.dataset.aud);return}
@@ -687,11 +701,11 @@ mic.onclick=()=>{if(lpFired){lpFired=false;return}if(rec)return;if(SR)dictate();
 $('#vclose').onclick=closeViewer;
 vimg.oncontextmenu=e=>e.preventDefault();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!sheet.hidden)sheet.hidden=true}});
-$('#learnB').onclick=()=>{sheet.hidden=false;renderLearn()};
+$('#learnB').onclick=()=>{sheetMode='learn';sheet.hidden=false;renderLearn()};
 sheet.onclick=async e=>{
   const t=e.target;
   if(t===sheet||t.closest('#closeSheet')){sheet.hidden=true;return}
-  const a=t.closest('[data-a]');if(a){addr=a.dataset.a;ls.set('tamar-addr',addr);renderLearn();return}
+  const a=t.closest('[data-a]');if(a){addr=a.dataset.a;ls.set('tamar-addr',addr);ls.set('tamar-addr-set',true);renderLearn();renderTask();return}
   if(t.closest('#learnNow')){say('');learnMaybe(true);return}
   if(t.closest('#memSave')){MEM=$('#memT').value.slice(0,30000);try{await setDoc(memRef(),{t:MEM,at:Date.now()});say('הזיכרון נשמר.')}catch(err){say(fsErr(err))}return}
   if(t.closest('#memClear')){const b=t.closest('#memClear');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='בטוח? לחץ שוב';return}MEM='';try{await setDoc(memRef(),{t:'',at:Date.now()})}catch(err){}renderLearn();say('הזיכרון נמחק.');return}

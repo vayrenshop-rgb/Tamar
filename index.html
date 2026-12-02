@@ -225,13 +225,12 @@ const EX=[
 {who:'חבר/ה',t:'שאלתי חברה אם היא רוצה לצאת בשבת והיא ענתה: "סבבה, נראה."'},
 {who:'בן/בת זוג',t:'אמרתי לבן הזוג שאני מאחרת והוא ענה רק "אוקיי."'},
 {who:'אמא/אבא',t:'אמא שלי אמרה: "תעשה מה שאתה רוצה, אתה כבר גדול."'}];
-const LABELS=['קראתי','בקיצור','מה התכוונו','מה מרגישים','כמו בגן','מה אפשר לעשות'];
-const CLS={'קראתי':'read','בקיצור':'big','כמו בגן':'like','מה אפשר לעשות':'do'};
+const LABELS=['שמעתי','קראתי','בקיצור','מה התכוונו','מה מרגישים','כמו בגן','מה אפשר לעשות'];
+const CLS={'שמעתי':'read','קראתי':'read','בקיצור':'big','כמו בגן':'like','מה אפשר לעשות':'do'};
 const ADDR={bro:'פני אל המשתמש בלשון זכר, כמו לאח: "אחי", "סאחבק", "אחי היקר".',sis:'פני אל המשתמשת בלשון נקבה, כמו לאחות: "אחותי", "אחותי שומעת", "נשמה".',auto:'נחשי לפי איך שהמשתמש כותב אם לפנות בלשון זכר ("אחי", "סאחבק") או נקבה ("אחותי שומעת"). אם לא ברור: "נשמה" ולשון רבים.'};
 const FORMAT=`כשמסבירים הודעה, כתבי בדיוק את השורות האלה, כל אחת בשורה חדשה, בלי כוכביות, בלי סולמיות ובלי רשימות:
 בקיצור: משפט אחד, מצחיק וברור.
-מה התכוונו: שניים-שלושה משפטים קצרים.
-מה מרגישים: משפט או שניים על מה שהצד השני כנראה מרגיש.
+מה התכוונו: הסבר אמיתי וישיר, שניים-שלושה משפטים קצרים.
 מה אפשר לעשות: רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
 בשאלות המשך (למשל "מה לענות?") עני קצר, באותו סגנון.
 תני הסבר אמיתי וישיר של מה שקורה. בלי משלים, בלי דימויים ובלי דוגמאות מגן או מבית ספר.`;
@@ -252,11 +251,41 @@ let addr=ls.get('tamar-addr','auto');if(!ADDR[addr])addr='auto';
 let cfg=ls.get('tamar-cfg',null),ME=ls.get('tamar-me',null);
 let fs=null,KEY='',M=[],people={},styles={},loaded=false,loadNote='',viewing=null,learning=false,stickNext=false,busy=false,pending=null,once=false,spk='',sampleOK=false,canWrite=true;
 const imgCache=new Map(),fetching=new Set(),cleaned=new Set();
+let MEM='',memBusy=false,MEMK=ls.get('tamar-memk','');if(!MEMK){MEMK=rid(18);ls.set('tamar-memk',MEMK)}
+const memRef=()=>doc(fs,'rooms',R(),'mem',MEMK);
+async function remember(txt){
+  if(memBusy||!KEY||!fs)return;memBusy=true;
+  const p=`את מחברת הזיכרון של עוזרת אישית. זה מה שכבר שמור על המשתמש ועל האנשים בחיים שלו:
+---
+${MEM||'(עוד ריק)'}
+---
+והנה השיחה האחרונה:
+---
+${String(txt).slice(0,6000)}
+---
+עדכני את הזיכרון: הוסיפי כל פרט חדש שהמשתמש סיפר: שמות של אנשים, מי הם בשבילו, מה קרה איתם ומתי בערך, מה הוא מרגיש לגביהם, החלטות ותוכניות. שמרי על כל מה שכבר היה, ותקני רק כשיש מידע חדש שסותר.
+מבנה: לכל אדם שורת כותרת "• שם (מי זה)", ומתחתיה שורות קצרות שמתחילות ב-"- ". בסוף קטע "• עליי" עם פרטים על המשתמש עצמו.
+רק דברים שנאמרו, בלי ניחושים. בלי סיסמאות, מספרי כרטיס או מספרי תעודות.
+אם אין שום דבר חדש לזכור, החזירי בדיוק: ללא שינוי
+אחרת החזירי רק את כל הזיכרון המעודכן.`;
+  try{const out=String(await claude([{role:'user',content:p}],{max:6000})||'').trim();
+    if(out&&!/^ללא שינוי/.test(out)&&out.length>20){MEM=out.slice(0,30000);await setDoc(memRef(),{t:MEM,at:Date.now()})}}catch(e){}
+  memBusy=false;renderLearn();
+}
+async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const ac=new AC();const buf=await new Promise((res,rej)=>{blob.arrayBuffer().then(ab=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}).catch(rej)});try{ac.close()}catch(e){}
+  const rate=16000,len=Math.max(1,Math.ceil(buf.duration*rate)),off=new OAC(1,len,rate),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0);
+  const r=await new Promise(res=>{const p=off.startRendering();if(p&&p.then)p.then(res);else off.oncomplete=ev=>res(ev.renderedBuffer)});const ch=r.getChannelData(0);
+  const v=new DataView(new ArrayBuffer(44+ch.length*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+ch.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,ch.length*2,true);
+  for(let i=0;i<ch.length;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}
+  return new Blob([v],{type:'audio/wav'})}
+const b64of=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(b)});
 const R=()=>cfg.r,me=()=>ME&&ME.id;
 
 const say=t=>{note.textContent=t||'';note.hidden=!t};
 const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,160)+'px'};
-const saveA=()=>ls.set('tamar-ask',{who:A.who,sit:A.sit,msgs:A.msgs.slice(-40).map(({img,b64,...m})=>m)});
+const saveA=()=>ls.set('tamar-ask',{who:A.who,sit:A.sit,msgs:A.msgs.slice(-40).map(({img,b64,aud,...m})=>m)});
 const saveExp=()=>{const k=Object.keys(EXP);if(k.length>80)k.slice(0,k.length-80).forEach(x=>delete EXP[x]);ls.set('tamar-exp',EXP)};
 const nameOf=id=>(people[id]&&typeof people[id].name==='string'&&people[id].name.trim())||'החבר/ה';
 const fmt=t=>{const d=new Date(+t||0),n=new Date();const hm=d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.getDate()+'.'+(d.getMonth()+1)+' '+hm};
@@ -310,7 +339,10 @@ ${ADDR[addr]}
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
-ככה המשתמש מדבר, תדברי קצת כמוהו: ${my}`:''}`};
+ככה המשתמש מדבר, תדברי קצת כמוהו: ${my}`:''}${MEM?`
+
+מה שאת זוכרת על המשתמש ועל האנשים בחיים שלו. תשתמשי בזה כשזה קשור, ותזכירי פרטים בטבעיות (למשל "זה אותו דני מהעבודה, נכון?"):
+${MEM}`:''}`};
 
 function sections(t){
   const out=[];let cur=null;
@@ -342,7 +374,7 @@ function chatMsgHTML(m){
   if(m.audio)body+=`<button class="voice${playing===m.audio?' on':''}" type="button" data-aud="${esc(m.audio)}">${playing===m.audio?IC.pause:IC.play}<span>הודעה קולית · ${esc(dur(m.dur))}</span></button>`;
   if(m.text)body+=`<div class="tx">${esc(m.text)}</div>`;
   const ex=EXP[m.id];
-  return `<div class="msg ${mine?'me':'them'}"><div class="bub">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${!mine&&m.text&&!ex?`<button class="ask" type="button" data-x="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
+  return `<div class="msg ${mine?'me':'them'}"><div class="bub">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${!mine&&(m.text||m.audio)&&!ex?`<button class="ask" type="button" data-x="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
 }
 const chatEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg><h2>פה מדברים רק שניכם</h2>
 <p>על כל הודעה אפשר ללחוץ "מה התכוונו?" ולקבל הסבר הכי פשוט שיש. ככל שתכתבו יותר, הצ'אט יכיר אתכם יותר טוב.</p>
@@ -430,6 +462,7 @@ function stopRec(send){
   $('#row').hidden=false;$('#recbar').hidden=true;$('#recT').textContent='0:00';
   r.onstop=async()=>{recStream&&recStream.getTracks().forEach(t=>t.stop());if(!send||s<0.7)return;
     const blob=new Blob(recChunks,{type:(r.mimeType||'audio/webm').split(';')[0]});
+    if(tab==='ask'){sendAsk({blob,dur:Math.round(s)});return}
     if(blob.size>7000000){say('ההקלטה ארוכה מדי. נסו הודעה קצרה יותר.');return}
     try{const d=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(blob)});
       const id=await putBlob(d);await postMsg({audio:id,dur:Math.round(s)})}catch(e){say(fsErr(e))}};
@@ -446,9 +479,12 @@ async function explainMsg(id){
 השיחה האחרונה ביני לבין ${pn} (מהישנה לחדשה):
 ${hist}
 
-תסבירי לי מה ${pn} התכוון/ה בהודעה האחרונה: "${m.text}"`;
-  try{const t=await claude([{role:'user',content:prompt}],{system:PERSONA()+'\n\n'+FORMAT,onText:text=>{o.text=text;const el=document.getElementById('t-x'+id);if(el)el.innerHTML=sections(text)}});
-    o.text=t||o.text;o.done=true;sampleOK=true}
+תסבירי לי מה ${pn} התכוון/ה בהודעה האחרונה: ${m.audio?'ההודעה הקולית המצורפת. תתחילי בשורה "שמעתי:" עם תמצית קצרה של מה שנאמר בה.':'"'+m.text+'"'}`;
+  let content=prompt;
+  if(m.audio){try{const d=await getBlob(m.audio);const w=await toWav(await (await fetch(d)).blob());content=[{inline_data:{mime_type:'audio/wav',data:await b64of(w)}},{text:prompt}]}catch(e){delete EXP[id];render();say('לא הצלחתי לקרוא את ההודעה הקולית.');return}}
+  try{const t=await claude([{role:'user',content}],{system:PERSONA()+'\n\n'+FORMAT,onText:text=>{o.text=text;const el=document.getElementById('t-x'+id);if(el)el.innerHTML=sections(text)}});
+    o.text=t||o.text;o.done=true;sampleOK=true;
+    remember(`בצ'אט הפרטי, ${pn} שלח/ה למשתמש: ${m.text||'(הודעה קולית)'}\nההסבר שניתן: ${o.text}`)}
   catch(e){o.text=o.text||(e&&e.text)||'';o.done=true;if(o.text)o.err=errMsg(e);else{delete EXP[id];say(errMsg(e))}}
   saveExp();render();learnSoon();
 }
@@ -479,12 +515,15 @@ ${fresh.slice(-60).map(m=>'- '+m.text.slice(0,300)).join('\n')}
 }
 let lt=0;const learnSoon=()=>{clearTimeout(lt);lt=setTimeout(()=>learnMaybe(false),4000)};
 function renderLearn(){
-  if(sheet.hidden)return;
+  if(sheet.hidden)return;if(document.activeElement&&document.activeElement.id==='memT')return;
   const ids=[...new Set([me(),...M.map(m=>m.from)].filter(Boolean))];
   const cards=ids.map(id=>{const st=styles[id];const n=st&&typeof st.notes==='string'?st.notes:'';
     return `<div class="card"><b>${id===me()?'איך אני כותב/ת':'איך '+esc(nameOf(id))+' כותב/ת'}</b><p>${n?esc(n):'עוד לא למדתי. עוד כמה הודעות בצ\'אט וזה יגיע.'}</p></div>`}).join('');
   pane.innerHTML=`<h3>מה הצ'אט למד עליכם</h3><p class="fine">הצ'אט לומד מההודעות שלכם איך כל אחד מתנסח, ומשתמש בזה כשהוא מסביר. שניכם רואים את מה שכתוב פה.</p>${cards}
 <div class="card"><b>שהצ'אט יפנה אליי כמו אל</b><div class="chips" style="margin-top:8px" id="addr">${[['bro','אח (אחי, סאחבק)'],['sis','אחות (אחותי שומעת)'],['auto','שתחליט לבד']].map(([k,l])=>`<button class="chip" type="button" data-a="${k}" aria-pressed="${addr===k}">${l}</button>`).join('')}</div></div>
+<div class="card"><b>מה הצ'אט זוכר עליי</b><p class="fine">פה נשמרים אנשים ופרטים שסיפרת, כדי שבפעם הבאה הוא כבר יידע. רק אתה רואה את זה. אפשר לערוך ולמחוק.</p>
+<textarea class="field" id="memT" rows="8" style="margin-top:8px;resize:vertical" placeholder="עוד לא נשמר כלום. ספר לו על אנשים בלשונית מה התכוונו?">${esc(MEM)}</textarea>
+<div class="prow" style="margin-top:8px"><button class="btn ghost" type="button" id="memSave">שמירה</button><button class="btn ghost" type="button" id="memClear">מחיקת הכול</button></div></div>
 <div class="prow"><button class="btn" type="button" id="learnNow" ${learning||!KEY?'disabled':''}>${learning?'לומדת…':'תלמדי עכשיו'}</button></div>
 <div class="card"><b>הקישור הסודי</b><p class="fine">מי שיש לו את הקישור הזה נכנס לצ'אט. לשלוח רק לה.</p><div class="prow" style="margin-top:8px"><button class="btn ghost" type="button" id="cpLink">העתקת הקישור</button><a class="btn wa" id="waLink" href="https://wa.me/?text=${encodeURIComponent('היי תמר, זה בשבילך: '+link())}" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div></div>
 <div class="card"><b>המפתח של Gemini</b><p class="fine">${KEY?'מוגדר. אפשר להחליף:':'לא מוגדר. בלי מפתח אין הסברים.'}</p><div class="prow" style="margin-top:8px"><input class="field" id="newKey" dir="ltr" placeholder="המפתח של Gemini" autocomplete="off" style="flex:1"><button class="btn ghost" type="button" id="saveKey">שמירה</button></div></div>
@@ -506,23 +545,25 @@ function renderAsk(){
 }
 function buildInput(){
   const arr=A.msgs.slice(0,-1).slice(-20).map(m=>{const t=m.api||m.text||'.';
-    return {role:m.role,content:m.b64?[{inline_data:{mime_type:'image/jpeg',data:m.b64}},{text:t}]:t}});
+    return {role:m.role,content:m.aud?[{inline_data:{mime_type:'audio/wav',data:m.aud}},{text:t}]:m.b64?[{inline_data:{mime_type:'image/jpeg',data:m.b64}},{text:t}]:t}});
   while(arr.length&&arr[0].role!=='user')arr.shift();
   return arr;
 }
-async function sendAsk(){
+async function sendAsk(voice){
   const text=ta.value.trim();
-  if(busy||(!text&&!pending))return;
+  if(busy||(!text&&!pending&&!voice))return;
   say('');
-  const img=pending;pending=null;showAtt();
+  const img=voice?null:pending;if(!voice){pending=null;showAtt()}
   let b64=null;if(img){try{b64=(await toDataURL(img,1500000)).split(',')[1]}catch(e){}}
+  let aud=null;if(voice){try{say('מעבד את ההקלטה…');aud=await b64of(await toWav(voice.blob));say('')}catch(e){say('לא הצלחתי לקרוא את ההקלטה. נסו שוב או כתבו בטקסט.');return}}
   const ctx=`עם מי: ${A.who||'לא צוין'}\nהמצב: ${A.sit.trim()||'לא צוין'}`;
-  const api=`[${ctx}]\n${text||'(שלחתי רק צילום מסך)'}${b64?'\n(צירפתי צילום מסך. תתחילי בשורה "קראתי:" עם מה שכתוב בו בקצרה.)':''}`;
-  A.msgs.push({role:'user',api,text:text||'(צילום מסך)',who:A.who,sit:A.sit.trim(),img:img?URL.createObjectURL(img):null,b64});
+  const api=aud?`[${ctx}]\n${text?text+'\n':''}(שלחתי הודעה קולית. תתחילי בשורה "שמעתי:" עם תמצית קצרה של מה שנאמר בה, ואז תסבירי.)`:`[${ctx}]\n${text||'(שלחתי רק צילום מסך)'}${b64?'\n(צירפתי צילום מסך. תתחילי בשורה "קראתי:" עם מה שכתוב בו בקצרה.)':''}`;
+  A.msgs.push({role:'user',api,text:aud?'🎙️ הודעה קולית · '+dur(voice.dur)+(text?'\n'+text:''):(text||'(צילום מסך)'),who:A.who,sit:A.sit.trim(),img:img?URL.createObjectURL(img):null,b64,aud});
   const bot={role:'assistant',api:'',text:'',done:false};A.msgs.push(bot);const bi=A.msgs.length-1;
   ta.value='';grow();busy=true;sendB.disabled=true;stickNext=true;render();
   try{const t=await claude(buildInput(),{system:PERSONA()+'\n\n'+FORMAT,onText:x=>{bot.text=x;const el=document.getElementById('t-a'+bi);if(el){el.innerHTML=sections(x);chat.scrollTop=chat.scrollHeight}}});
-    bot.text=t||bot.text;bot.api=bot.text;bot.done=true;sampleOK=true}
+    bot.text=t||bot.text;bot.api=bot.text;bot.done=true;sampleOK=true;
+    remember(`המשתמש סיפר: ${A.msgs[bi-1].api}\nהעוזרת ענתה: ${bot.text}`)}
   catch(e){if(e&&e.text)bot.text=e.text;
     if(!bot.text){A.msgs.splice(-2);ta.value=text;grow();if(img){pending=img;showAtt()}say(errMsg(e))}
     else{bot.err=errMsg(e);bot.api=bot.text;bot.done=true}}
@@ -532,7 +573,7 @@ async function sendAsk(){
 /* ---------- shared UI ---------- */
 function syncUI(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-  $('#ctx').hidden=tab!=='ask';$('#new').hidden=tab!=='ask';mic.hidden=tab!=='chat';
+  $('#ctx').hidden=tab!=='ask';$('#new').hidden=tab!=='ask';mic.hidden=false;
   ta.placeholder=tab==='chat'?'כתבו הודעה…':'הדביקו את ההודעה או ספרו מה קרה…';
   showAtt();
 }
@@ -585,6 +626,8 @@ sheet.onclick=async e=>{
   if(t===sheet||t.closest('#closeSheet')){sheet.hidden=true;return}
   const a=t.closest('[data-a]');if(a){addr=a.dataset.a;ls.set('tamar-addr',addr);renderLearn();return}
   if(t.closest('#learnNow')){say('');learnMaybe(true);return}
+  if(t.closest('#memSave')){MEM=$('#memT').value.slice(0,30000);try{await setDoc(memRef(),{t:MEM,at:Date.now()});say('הזיכרון נשמר.')}catch(err){say(fsErr(err))}return}
+  if(t.closest('#memClear')){const b=t.closest('#memClear');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='בטוח? לחץ שוב';return}MEM='';try{await setDoc(memRef(),{t:'',at:Date.now()})}catch(err){}renderLearn();say('הזיכרון נמחק.');return}
   if(t.closest('#cpLink')){copyText(link(),t.closest('#cpLink'));return}
   if(t.closest('#saveKey')){const k=$('#newKey').value.replace(/\s+/g,'');if(!/^\S{20,}$/.test(k)){say('המפתח לא נראה שלם. העתיקו אותו שוב.');return}
     try{await updateDoc(doc(fs,'rooms',R()),{k});KEY=k;say('המפתח נשמר.');renderLearn()}catch(err){say(fsErr(err))}return}
@@ -669,6 +712,7 @@ function startApp(){
     if(tab==='chat')render();cleanup();learnSoon();
   },err=>{clearTimeout(timer);loaded=true;loadNote=fsErr(err);if(tab==='chat')render()});
   onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;if(tab==='chat')render();renderLearn()},()=>{});
+  onSnapshot(memRef(),s=>{const t=s.exists()&&s.data().t;MEM=typeof t==='string'?t:'';renderLearn()},()=>{});
   onSnapshot(doc(fs,'rooms',R(),'meta','styles'),s=>{const b=s.exists()&&s.data().byId;styles=b&&typeof b==='object'?b:{};renderLearn()},()=>{});
 }
 async function boot(){

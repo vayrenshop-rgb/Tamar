@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6e2f14">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="תמר">
-<title>תמר</title>
+<meta name="apple-mobile-web-app-title" content="ישי">
+<title>ישי</title>
 <link rel="icon" type="image/svg+xml" href="data:,">
 <link rel="apple-touch-icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +37,13 @@ h1{font:400 26px/1.05 "Varela Round",Heebo,sans-serif;margin:0}
 .tabs button{flex:1;min-height:42px;border-radius:999px;border:0;background:rgba(255,243,226,.12);color:#fff3e2;font:400 15px "Varela Round",Heebo,sans-serif}
 .tabs button[aria-selected=true]{background:var(--gold);color:#3a1a08}
 .ctx{border-bottom:1px solid var(--line)}
+.task{background:linear-gradient(180deg,var(--chip),var(--bg));border-bottom:1px solid var(--line)}
+.task .in{padding-block:12px;display:grid;gap:8px}
+.task b{font:400 14px "Varela Round",Heebo,sans-serif;color:var(--date2)}
+.task p{margin:0;font:400 17px/1.4 "Varela Round",Heebo,sans-serif}
+.task .row2{display:flex;flex-wrap:wrap;gap:8px}
+.task .btn{min-height:42px;font-size:15px}
+.task .x{position:absolute;inset-inline-end:12px;top:10px}
 .ctx .in{padding-block:10px;display:grid;gap:8px}
 .whorow{display:flex;align-items:center;gap:10px}
 .lab{font:400 14px "Varela Round",Heebo,sans-serif;color:var(--mute);flex:none}
@@ -162,14 +169,15 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <radialGradient id="gDate" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e07c3e"/><stop offset="1" stop-color="#6b280f"/></radialGradient>
 <path id="fr" d="M0 0C-12 -16 -34 -18 -50 -4C-40 -6 -30 -2 -26 4C-20 -2 -10 -2 0 6Z"/>
 <symbol id="palm" viewBox="0 0 120 120"><defs><radialGradient id="gSkin" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f8d2b0"/><stop offset="1" stop-color="#e9ae84"/></radialGradient><linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a1a"/><stop offset="1" stop-color="#2a170e"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#gSky)"/><circle cx="94" cy="24" r="12" fill="#fff4d6" opacity=".7"/><path d="M26 70c-2-28 13-50 34-50s37 22 34 50l4 50H22z" fill="url(#gHair)"/><path d="M30 120c3-17 15-25 30-25s27 8 30 25z" fill="#2f6b3b"/><path d="M48 96c4 5 20 5 24 0" fill="none" stroke="#24552f" stroke-width="2"/><rect x="54" y="80" width="12" height="16" rx="5" fill="#e3a87e"/><ellipse cx="38" cy="66" rx="4.5" ry="6" fill="#e9ae84"/><ellipse cx="82" cy="66" rx="4.5" ry="6" fill="#e9ae84"/><ellipse cx="60" cy="63" rx="22" ry="24" fill="url(#gSkin)"/><path d="M37 60c0-18 10-29 23-29 14 0 24 11 23 28-5-9-13-15-23-16-4 7-14 12-23 17z" fill="url(#gHair)"/><path d="M44 57q4-3 8-1M68 56q4-2 8 1" fill="none" stroke="#3b2218" stroke-width="2" stroke-linecap="round"/><ellipse cx="51" cy="65" rx="3.4" ry="4.3" fill="#2b1a0f"/><ellipse cx="69" cy="65" rx="3.4" ry="4.3" fill="#2b1a0f"/><circle cx="52.2" cy="63.4" r="1.3" fill="#fff"/><circle cx="70.2" cy="63.4" r="1.3" fill="#fff"/><circle cx="45" cy="73" r="4.2" fill="#ef7d6e" opacity=".45"/><circle cx="75" cy="73" r="4.2" fill="#ef7d6e" opacity=".45"/><path d="M58.5 70q1.5 2 3 0" fill="none" stroke="#c98563" stroke-width="1.6" stroke-linecap="round"/><path d="M52 76q8 8 16 0q-8 3-16 0z" fill="#8a3a22"/><g transform="translate(79 40) rotate(25)"><ellipse rx="4" ry="5.5" fill="#9a4318"/><ellipse cx="-1.3" cy="-1.8" rx="1.2" ry="1.6" fill="#d97a45"/><path d="M0-5c-4-6-10-6-12-3 4 0 8 1 12 3z M0-5c3-6 9-7 12-4-4 1-8 2-12 4z" fill="#3d8a45"/></g></symbol>
+<symbol id="boy" viewBox="0 0 120 120"><defs><linearGradient id="gSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3c8"/><stop offset="1" stop-color="#4f9a5e"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#gSkyB)"/><path d="M28 120c3-18 16-27 32-27s29 9 32 27z" fill="#f2a33a"/><path d="M50 95c4 4 16 4 20 0" fill="none" stroke="#c97f1e" stroke-width="2"/><rect x="54" y="78" width="12" height="17" rx="5" fill="#d99a6c"/><ellipse cx="37" cy="62" rx="4.5" ry="6" fill="#e3a878"/><ellipse cx="83" cy="62" rx="4.5" ry="6" fill="#e3a878"/><ellipse cx="60" cy="60" rx="23" ry="25" fill="#efbd92"/><path d="M36 58c-3-20 9-34 26-34 16 0 26 11 24 30-3-6-8-10-14-11 2 4 1 7-2 8-6-6-18-9-26-5-4 2-6 6-8 12z" fill="#2a170e"/><path d="M44 53q5-3 9-1M67 52q5-2 9 1" fill="none" stroke="#2a170e" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="51" cy="62" rx="3.3" ry="4.1" fill="#2b1a0f"/><ellipse cx="69" cy="62" rx="3.3" ry="4.1" fill="#2b1a0f"/><circle cx="52.2" cy="60.6" r="1.2" fill="#fff"/><circle cx="70.2" cy="60.6" r="1.2" fill="#fff"/><path d="M58 67q2 3 4 0" fill="none" stroke="#b97a52" stroke-width="1.6" stroke-linecap="round"/><path d="M50 72q10 9 20 0q-10 4-20 0z" fill="#7a3418"/></symbol>
 </defs>
 </svg>
 
 <div class="app">
 <header class="top"><div class="in">
 <div class="bar">
-<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg>
-<h1>תמר</h1>
+<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#boy"/></svg>
+<h1>ישי</h1>
 <button class="hb" id="learnB" type="button" aria-label="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
 <button class="hb" id="new" type="button" aria-label="שיחה חדשה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
@@ -179,6 +187,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 </nav>
 </div></header>
 
+<section class="task" id="task" hidden><div class="in" id="taskIn"></div></section>
 <section class="ctx" id="ctx" hidden><div class="in">
 <div class="whorow"><span class="lab">עם מי?</span><div class="chips" id="chips" role="group" aria-label="עם מי"></div></div>
 <input id="sit" class="field" type="text" autocomplete="off" placeholder="מה המצב? למשל: רבנו אתמול (לא חובה)" aria-label="מה המצב">
@@ -220,13 +229,13 @@ const EX=[
 {who:'חבר/ה',t:'שאלתי חברה אם היא רוצה לצאת בשבת והיא ענתה: "סבבה, נראה."'},
 {who:'בן/בת זוג',t:'אמרתי לבן הזוג שאני מאחרת והוא ענה רק "אוקיי."'},
 {who:'אמא/אבא',t:'אמא שלי אמרה: "תעשה מה שאתה רוצה, אתה כבר גדול."'}];
-const LABELS=['שמעתי','קראתי','בקיצור','מה התכוונו','מה מרגישים','כמו בגן','מה אפשר לעשות'];
-const CLS={'שמעתי':'read','קראתי':'read','בקיצור':'big','כמו בגן':'like','מה אפשר לעשות':'do'};
+const LABELS=['שמעתי','קראתי','אני איתך','מה עושים מכאן','בקיצור','מה התכוונו','מה מרגישים','כמו בגן','מה אפשר לעשות'];
+const CLS={'שמעתי':'read','קראתי':'read','אני איתך':'big','מה עושים מכאן':'do','בקיצור':'big','כמו בגן':'like','מה אפשר לעשות':'do'};
 const ADDR={bro:'פני אל המשתמש בלשון זכר, כמו לאח: "אחי", "סאחבק", "אחי היקר".',sis:'פני אל המשתמשת בלשון נקבה, כמו לאחות: "אחותי", "אחותי שומעת", "נשמה".',auto:'נחשי לפי איך שהמשתמש כותב אם לפנות בלשון זכר ("אחי", "סאחבק") או נקבה ("אחותי שומעת"). אם לא ברור: "נשמה" ולשון רבים.'};
 const FORMAT=`כשמסבירים הודעה, כתבי בדיוק את השורות האלה, כל אחת בשורה חדשה, בלי כוכביות, בלי סולמיות ובלי רשימות:
-בקיצור: משפט אחד, מצחיק וברור.
-מה התכוונו: הסבר אמיתי וישיר, שניים-שלושה משפטים קצרים.
-מה אפשר לעשות: רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
+אני איתך: קודם כל מזדהים עם המשתמש ועם מה שהוא מרגיש, משפט או שניים, כמו חבר אמיתי ("פאק, איזה באסה, הייתי מתעצבן בדיוק כמוך").
+מה התכוונו: הסבר אמיתי וישיר של מה שהבן אדם השני מתכוון, שניים-שלושה משפטים קצרים.
+מה עושים מכאן: רעיון אחד או שניים, ואפשר הצעה לתשובה קצרה במירכאות.
 תמיד תעני בפורמט הזה. אם המשתמש כבר סיפר מה נכתב או נאמר לו (גם במילה אחת כמו "נדבר"), אל תבקשי ממנו את ההודעה שוב: תסבירי מיד.
 בשאלות המשך (למשל "מה לענות?") עני קצר, באותו סגנון.
 תני הסבר אמיתי וישיר של מה שקורה. בלי משלים, בלי דימויים ובלי דוגמאות מגן או מבית ספר.`;
@@ -236,7 +245,7 @@ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" s
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
 pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
 once:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5" stroke-width="2" stroke-dasharray="3.2 2.4"/><text x="12" y="16.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" stroke="none" font-family="Heebo,Arial,sans-serif">2</text></svg>',
-palm:'<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg>'};
+palm:'<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#boy"/></svg>'};
 const DOTS='<span class="dots" aria-label="חושבת"><i></i><i></i><i></i></span>';
 const log=$('#log'),chat=$('#chat'),ta=$('#ta'),mic=$('#mic'),sendB=$('#send'),note=$('#note'),attB=$('#attB'),file=$('#file'),att=$('#att'),sit=$('#sit'),chips=$('#chips'),sheet=$('#sheet'),pane=$('#pane'),viewer=$('#viewer'),vimg=$('#vimg'),vvid=$('#vvid'),gate=$('#gate'),gbox=$('#gbox');
 
@@ -330,8 +339,8 @@ const fsErr=e=>{const c=e&&e.code||'';
   return 'זה לא נשלח. נסו שוב.'};
 
 const PERSONA=()=>{const my=styles[me()]&&typeof styles[me()].notes==='string'?styles[me()].notes:'';
-return `את החברה הכי מצחיקה בשכונה. את מסבירה מה אנשים התכוונו בהודעות שלהם, בשפה פשוטה וברורה.
-הסגנון: כמו חברה טובה ומצחיקה בוואטסאפ. סלנג ישראלי של חברים: "וואלה", "יעני", "תקשיב", "אחותי שומעת", "סאחבק", "נשמה", "חחח", "די נו", "על החיים". קלילה ומצחיקה, אבל אף פעם לא מעליבה, לא לועגת ולא שופטת אף אחד.
+return `השם שלך הוא ישי, והאפליקציה נקראת ישי. אתה החבר הכי מצחיק בשכונה (כשאתה מדבר על עצמך, תדבר בלשון זכר). אתה מסביר מה אנשים התכוונו בהודעות שלהם, בשפה פשוטה וברורה.
+הסגנון: כמו חבר טוב ומצחיק בוואטסאפ. סלנג ישראלי של חברים: "וואלה", "יעני", "תקשיב", "אחותי שומעת", "סאחבק", "נשמה", "חחח", "די נו", "על החיים". קליל ומצחיק, מדבר חופשי כמו חבר אמיתי: מותר לקלל כשזה מתאים ומוסיף לטון, למשל "פאק", "שיט", "איזה כלב הוא יצא", "מה הקטע שלו". לא בכל משפט, רק כשזה טבעי. אבל אף פעם לא מעליב את המשתמש, לא לועג לו, ולא משתמש בקללות גזעניות או משפילות.
 ${ADDR[addr]}
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
@@ -356,7 +365,7 @@ function sections(t){
 }
 const canSpeak=!!window.speechSynthesis;
 const toolsHTML=(key,close)=>`<div class="tools">${canSpeak?`<button class="tb spk${spk===key?' on':''}" type="button" data-k="${esc(key)}">${IC.spk}<span>${spk===key?'עצירה':'תקריאי לי'}</span></button>`:''}<button class="tb cp" type="button" data-k="${esc(key)}">${IC.cp}<span>העתקה</span></button>${close?`<button class="tb cl" type="button" data-k="${esc(key)}">${IC.x}<span>סגירה</span></button>`:''}</div>`;
-const tamarHTML=(key,o,close)=>`<div class="${close?'exp':'botrow'}"><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg><div>
+const tamarHTML=(key,o,close)=>`<div class="${close?'exp':'botrow'}"><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><use href="#boy"/></svg><div>
 <div class="tamar" id="t-${esc(key)}">${o.text?sections(o.text):(o.done?'':DOTS)}${o.err?`<div class="err">${esc(o.err)}</div>`:''}</div>${o.done&&o.text?toolsHTML(key,close):''}</div></div>`;
 
 /* ---------- shared chat ---------- */
@@ -400,7 +409,7 @@ const MAXV=25*1024*1024;
 let selMsg='',delSure='';
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 function openMenu(id){selMsg=selMsg===id?'':id;delSure='';render()}
-chat.addEventListener('click',ev=>{if(selMsg&&!log.contains(ev.target)){selMsg='';delSure='';render()}});
+chat.addEventListener('click',ev=>{if(selMsg&&ev.target.isConnected&&!log.contains(ev.target)){selMsg='';delSure='';render()}});
 let lpT=0,lpX=0,lpY=0;
 log.addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-mid]');if(!b||ev.target.closest('button,a,audio,video')||!coarse())return;lpX=ev.clientX;lpY=ev.clientY;
   lpT=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}openMenu(b.dataset.mid)},450)});
@@ -431,7 +440,7 @@ async function sendChat(){
     const data={text};
     if(img&&isVid(img)){if(img.size>MAXV)throw {code:'too_big_v'};say('שולח את הסרטון…');let d=await fileData(img);if(!d.startsWith('data:video/'))d='data:video/mp4;base64,'+d.split(',')[1];const id=await putBlob(d);data.vid=id;if(isOnce){data.once=true;data.views=0}say('')}
     else if(img){const d=await toDataURL(img);const id=await putBlob(d);if(!isOnce)imgCache.set(id,d);data.img=id;if(isOnce){data.once=true;data.views=0}}
-    await postMsg(data);
+    await postMsg(data);taskSent();
   }catch(e){ta.value=text;grow();if(img){pending=img;once=isOnce;showAtt()}say(e&&e.code==='too_big_v'?'הסרטון גדול מדי. אפשר עד 25MB, בערך דקה של וידאו.':e&&e.code==='too_big'?'התמונה גדולה מדי.':fsErr(e))}
   busy=false;sendB.disabled=false;
 }
@@ -592,7 +601,23 @@ async function sendAsk(voice){
 }
 
 /* ---------- shared UI ---------- */
+const TASKS=[["send", "אבטיח", "תשלחי ל{p} את המילה \"אבטיח\". בלי שום הסבר.", "תשלח ל{p} את המילה \"אבטיח\". בלי שום הסבר."], ["send", "אם היית חיה, איזו חיה היית?", "תשאלי את {p}: \"אם היית חיה, איזו חיה היית?\"", "תשאל את {p}: \"אם היית חיה, איזו חיה היית?\""], ["photo", "", "תשלחי ל{p} תמונה של הדבר הכי מכוער שיש לידך עכשיו.", "תשלח ל{p} תמונה של הדבר הכי מכוער שיש לידך עכשיו."], ["voice", "", "תקליטי ל{p} הודעה קולית שבה את שרה שיר ילדים.", "תקליט ל{p} הודעה קולית שבה אתה שר שיר ילדים."], ["send", "", "תתארי ל{p} את היום שלך רק ב-3 אימוג'ים.", "תתאר ל{p} את היום שלך רק ב-3 אימוג'ים."], ["send", "מה הדבר האחרון שהצחיק אותך?", "תשאלי את {p} מה הדבר האחרון שהצחיק אותו.", "תשאל את {p} מה הדבר האחרון שהצחיק אותו."], ["send", "פינגווין", "תשלחי ל{p} רק את המילה \"פינגווין\" ותראי מה הוא עונה.", "תשלח ל{p} רק את המילה \"פינגווין\" ותראה מה הוא עונה."], ["send", "היום שלי מקבל ציון: ", "תני ל{p} ציון מ-1 עד 10 על היום שלך. בלי הסבר.", "תן ל{p} ציון מ-1 עד 10 על היום שלך. בלי הסבר."], ["photo", "", "תשלחי ל{p} תמונה של מה שאת אוכלת או שותה עכשיו.", "תשלח ל{p} תמונה של מה שאתה אוכל או שותה עכשיו."], ["send", "פיצה או שווארמה? תשובה אחת בלבד", "תשאלי את {p}: \"פיצה או שווארמה?\" ותדרשי תשובה אחת.", "תשאל את {p}: \"פיצה או שווארמה?\" ותדרוש תשובה אחת."], ["send", "מהיום קוראים לך ", "תמציאי ל{p} כינוי חדש ותשלחי לו.", "תמציא ל{p} כינוי חדש ותשלח לו."], ["send", "", "תכתבי ל{p} הודעה רק באימוג'ים ותראי אם הוא מבין.", "תכתוב ל{p} הודעה רק באימוג'ים ותראה אם הוא מבין."], ["send", "מה היית עושה עם מיליון שקל מחר בבוקר?", "תשאלי את {p} מה הוא היה עושה עם מיליון שקל מחר בבוקר.", "תשאל את {p} מה הוא היה עושה עם מיליון שקל מחר בבוקר."], ["photo", "", "תשלחי ל{p} סלפי עם הפרצוף הכי מוזר שאת מסוגלת.", "תשלח ל{p} סלפי עם הפרצוף הכי מוזר שאתה מסוגל."], ["send", "אני מודה ש", "תכתבי ל{p} משפט אחד שמתחיל ב\"אני מודה ש...\".", "תכתוב ל{p} משפט אחד שמתחיל ב\"אני מודה ש...\"."], ["send", "איזה שיר תקוע לך בראש עכשיו?", "תשאלי את {p} איזה שיר תקוע לו בראש.", "תשאל את {p} איזה שיר תקוע לו בראש."], ["send", "אם היינו בסרט, איזה ז'אנר זה היה?", "תשאלי את {p}: \"אם היינו בסרט, איזה ז'אנר זה היה?\"", "תשאל את {p}: \"אם היינו בסרט, איזה ז'אנר זה היה?\""], ["voice", "", "תקליטי ל{p} הודעה קולית במבטא הכי מצחיק שיש לך.", "תקליט ל{p} הודעה קולית במבטא הכי מצחיק שיש לך."], ["send", "מה הדבר הכי מביך שקרה לך השבוע?", "תשאלי את {p} מה הדבר הכי מביך שקרה לו השבוע.", "תשאל את {p} מה הדבר הכי מביך שקרה לו השבוע."], ["photo", "", "תשלחי ל{p} תמונה של השמיים עכשיו.", "תשלח ל{p} תמונה של השמיים עכשיו."], ["send", "", "תכתבי ל{p} מחמאה אחת מוזרה אבל אמיתית.", "תכתוב ל{p} מחמאה אחת מוזרה אבל אמיתית."], ["send", "חתולים או כלבים?", "תשאלי את {p} \"חתולים או כלבים?\" ותתווכחי איתו על התשובה.", "תשאל את {p} \"חתולים או כלבים?\" ותתווכח איתו על התשובה."], ["send", "חציל", "תשלחי ל{p} רק את המילה \"חציל\". בלי הקשר.", "תשלח ל{p} רק את המילה \"חציל\". בלי הקשר."], ["send", "איזה מאכל היית אוכל כל יום עד סוף החיים?", "תשאלי את {p} איזה מאכל הוא היה אוכל כל יום עד סוף החיים.", "תשאל את {p} איזה מאכל הוא היה אוכל כל יום עד סוף החיים."], ["send", "בוקר טוב!!! ", "תשלחי ל{p} את ה\"בוקר טוב\" הכי דרמטי שאפשר.", "תשלח ל{p} את ה\"בוקר טוב\" הכי דרמטי שאפשר."], ["send", "אם הכרטיס חינם, לאן היית טס עכשיו?", "תשאלי את {p} לאן הוא היה טס עכשיו אם הכרטיס חינם.", "תשאל את {p} לאן הוא היה טס עכשיו אם הכרטיס חינם."], ["send", "היה לי חלום מוזר: ", "תספרי ל{p} על חלום מוזר שהיה לך.", "תספר ל{p} על חלום מוזר שהיה לך."], ["send", "איזה כוח-על היית בוחר?", "תשאלי את {p} איזה כוח-על הוא היה בוחר.", "תשאל את {p} איזה כוח-על הוא היה בוחר."], ["voice", "", "תקליטי ל{p} 5 שניות של צחוק מזויף.", "תקליט ל{p} 5 שניות של צחוק מזויף."], ["send", "מה הדבר הראשון שחשבת עליי?", "תשאלי את {p} מה הדבר הראשון שהוא חשב עלייך.", "תשאל את {p} מה הדבר הראשון שהוא חשב עליך."], ["send", "עובדה מוזרה: ", "תספרי ל{p} עובדה מוזרה שאת יודעת.", "תספר ל{p} עובדה מוזרה שאתה יודע."], ["send", "אם היית יכול לבטל מצאה אחת בעולם, מה היית מבטל?", "תשאלי את {p} איזו המצאה הוא היה מבטל מהעולם.", "תשאל את {p} איזו המצאה הוא היה מבטל מהעולם."], ["photo", "", "תשלחי ל{p} תמונה של הנעליים שלך עכשיו.", "תשלח ל{p} תמונה של הנעליים שלך עכשיו."], ["send", "תתאר לי את עצמך ב-3 מילים", "תבקשי מ{p} לתאר את עצמו ב-3 מילים.", "תבקש מ{p} לתאר את עצמו ב-3 מילים."], ["send", "בננה", "תשלחי ל{p} \"בננה\" ותעני \"בננה\" על כל מה שהוא כותב, 3 פעמים.", "תשלח ל{p} \"בננה\" ותענה \"בננה\" על כל מה שהוא כותב, 3 פעמים."], ["send", "מה הכי מעצבן אותך באנשים?", "תשאלי את {p} מה הכי מעצבן אותו באנשים.", "תשאל את {p} מה הכי מעצבן אותו באנשים."]];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function taskToday(){let h=0;const s=today()+'|'+(me()||'x');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const t=TASKS[h%TASKS.length];
+  const fem=addr==='sis'||(addr==='auto'&&!/^ישי/.test(ME&&ME.name||''));const p=nameOf(partnerId())==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(partnerId());
+  return {type:t[0],fill:t[1],text:(fem?t[2]:t[3]).replace(/\{p\}/g,p)}}
+let TS=ls.get('tamar-task',{});if(TS.day!==today())TS={day:today()};
+function renderTask(){const box=$('#task');if(tab!=='chat'||!ME||TS.st==='done'||TS.st==='skip'){box.hidden=true;return}
+  const t=taskToday(),fem=addr==='sis'||(addr==='auto'&&!/^ישי/.test(ME.name||''));box.hidden=false;
+  $('#taskIn').innerHTML=TS.st==='doing'?`<b>המשימה של היום</b><p>${esc(t.text)}</p><div class="row2"><span class="fine">כשתשלח${fem?'י':''} הודעה בצ'אט, המשימה תסומן כבוצעה ✅</span></div>`
+   :`<b>היי ${esc(ME.name||'')}! המשימה של היום</b><p>${esc(t.text)}</p><div class="row2"><button class="btn" type="button" id="tGo">יאללה, בוא נעשה את המשימה</button><button class="btn ghost" type="button" id="tNo">${fem?'אני גמורה מהעייפות, אין לי כוח':'אני גמור מהעייפות, אין לי כוח'}</button></div>`}
+document.addEventListener('click',ev=>{
+  if(ev.target.closest('#tGo')){const t=taskToday();TS.st='doing';ls.set('tamar-task',TS);renderTask();
+    if(t.type==='photo'){attB.click()}else if(t.type==='voice'){say('לחיצה ארוכה על המיקרופון מקליטה הודעה קולית.');mic.focus()}else{ta.value=t.fill;grow();ta.focus()}return}
+  if(ev.target.closest('#tNo')){TS.st='skip';ls.set('tamar-task',TS);renderTask();say('סבבה, תנוחו. מחר מחכה משימה חדשה 😴')}});
+function taskSent(){if(TS.st==='doing'){TS.st='done';ls.set('tamar-task',TS);renderTask();say('משימה הושלמה! ✅ כל הכבוד')}}
 function syncUI(){
+  renderTask();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   $('#ctx').hidden=tab!=='ask';$('#new').hidden=tab!=='ask';mic.hidden=false;
   ta.placeholder=tab==='chat'?'כתבו הודעה…':'הדביקו את ההודעה או ספרו מה קרה…';
@@ -705,7 +730,7 @@ const heroSVG='<svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use h
 function showGate(html){gbox.innerHTML=html;gate.hidden=false}
 function gErr(t){const el=$('#gErr');if(el){el.textContent=t;el.hidden=!t}}
 function setupScreen(){
-  showGate(`${heroSVG}<h2>בואו נקים את תמר</h2><p class="fine">עושים את זה פעם אחת. בסוף תקבלו קישור סודי לשלוח לה.</p>
+  showGate(`${heroSVG}<h2>בואו נקים את ישי</h2><p class="fine">עושים את זה פעם אחת. בסוף תקבלו קישור סודי לשלוח לה.</p>
 <form id="gForm"><label>1. ההגדרות מ-Firebase<small>מדביקים את כל הקטע של firebaseConfig</small><textarea class="field" id="gFb" rows="6" dir="ltr" placeholder="const firebaseConfig = { apiKey: ... }"></textarea></label>
 <label>2. המפתח של Gemini (חינם)<small>המפתח מ-Google AI Studio. נשמר רק בצ'אט הסודי שלכם.</small><input class="field" id="gKey" dir="ltr" autocomplete="off" placeholder="המפתח של Gemini"></label>
 <label>3. איך קוראים לך?<input class="field" id="gName" maxlength="30" autocomplete="off"></label>

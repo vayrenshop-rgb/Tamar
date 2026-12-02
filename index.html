@@ -38,6 +38,8 @@ h1{font:400 26px/1.05 "Varela Round",Heebo,sans-serif;margin:0}
 .tabs{display:flex;gap:6px;padding-bottom:10px}
 .tabs button{flex:1;min-height:42px;border-radius:999px;border:0;background:rgba(255,243,226,.12);color:#fff3e2;font:400 15px "Varela Round",Heebo,sans-serif}
 .tabs button[aria-selected=true]{background:var(--gold);color:#3a1a08}
+.tabs button{position:relative}
+.ubadge{position:absolute;top:-6px;inset-inline-end:10px;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#e5322d;color:#fff;font:700 12px/21px Heebo,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--date)}
 .ctx{border-bottom:1px solid var(--line)}
 .task{background:linear-gradient(180deg,var(--chip),var(--bg));border-bottom:1px solid var(--line)}
 .task .in{padding-block:12px;display:grid;gap:8px}
@@ -187,7 +189,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <button class="hb" id="new" type="button" aria-label="שיחה חדשה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <nav class="tabs" role="tablist">
-<button type="button" role="tab" data-tab="chat" aria-selected="true">הצ'אט שלנו</button>
+<button type="button" role="tab" data-tab="chat" aria-selected="true">הצ'אט שלנו<i class="ubadge" id="unread" hidden></i></button>
 <button type="button" role="tab" data-tab="ask" aria-selected="false">מה התכוונו?</button>
 </nav>
 </div></header>
@@ -637,8 +639,14 @@ document.addEventListener('click',ev=>{
     if(t.type==='photo'){attB.click()}else if(t.type==='voice'){say('לחיצה ארוכה על המיקרופון מקליטה הודעה קולית.');mic.focus()}else{ta.value=t.fill;grow();ta.focus()}return}
   if(ev.target.closest('#tNo')){TS.st='skip';ls.set('tamar-task',TS);renderTask();say('סבבה, תנוחו. מחר מחכה משימה חדשה 😴')}});
 function taskSent(){if(TS.st==='doing'){TS.st='done';ls.set('tamar-task',TS);renderTask();say('משימה הושלמה! ✅ כל הכבוד')}}
+let SEEN=ls.get('tamar-seen',null);if(typeof SEEN!=='number'){SEEN=Date.now();ls.set('tamar-seen',SEEN)}
+function updUnread(){if(!ME)return;
+  if(tab==='chat'&&!document.hidden&&M.length){const last=Math.max(...M.map(m=>Number(m.at)||0));if(last>SEEN){SEEN=last;ls.set('tamar-seen',SEEN)}}
+  const n=M.filter(m=>m.from!==me()&&(Number(m.at)||0)>SEEN).length,b=$('#unread');
+  if(b){b.hidden=!n;b.textContent=n>99?'99+':String(n)}document.title=n?`(${n}) ישי`:'ישי'}
+document.addEventListener('visibilitychange',()=>updUnread());
 function syncUI(){
-  renderTask();
+  renderTask();updUnread();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   $('#ctx').hidden=tab!=='ask';$('#new').hidden=tab!=='ask';mic.hidden=false;
   ta.placeholder=tab==='chat'?'כתבו הודעה…':'הדביקו את ההודעה או ספרו מה קרה…';
@@ -798,7 +806,7 @@ function startApp(){
   onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(300)),snap=>{
     clearTimeout(timer);loaded=true;loadNote='';
     M=snap.docs.map(d=>{const v=d.data()||{};return {...v,id:d.id}}).filter(m=>typeof m.from==='string').reverse();
-    if(tab==='chat')render();cleanup();learnSoon();
+    if(tab==='chat')render();updUnread();cleanup();learnSoon();
   },err=>{clearTimeout(timer);loaded=true;loadNote=fsErr(err);if(tab==='chat')render()});
   onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;if(tab==='chat')render();renderLearn()},()=>{});
   onSnapshot(memRef(),s=>{const t=s.exists()&&s.data().t;MEM=typeof t==='string'?t:'';renderLearn()},()=>{});

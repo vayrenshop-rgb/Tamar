@@ -631,10 +631,10 @@ function setupScreen(){
     if(!/^\S{20,}$/.test(k))return gErr('המפתח לא נראה שלם. העתיקו אותו שוב, בלי רווחים.');
     if(!n)return gErr('איך קוראים לך?');
     $('#gGo').disabled=true;gErr('');
-    try{const r=rid(18);initFs(c);await setDoc(doc(fs,'rooms',r),{k,at:Date.now()});
+    try{const r=rid(18);c.db=await pickDb(c);initFs(c);await within(setDoc(doc(fs,'rooms',r),{k,at:Date.now()}),20000);
       ME={id:rid(12),name:n};await setDoc(doc(fs,'rooms',r,'people',ME.id),{name:n});
       cfg={r,c};ls.set('tamar-cfg',cfg);ls.set('tamar-me',ME);KEY=k;linkScreen()}
-    catch(err){$('#gGo').disabled=false;fs=null;gErr(/permission/.test(err&&err.code||'')?'Firebase חסם את הכתיבה. בדקו שיצרתם Firestore והדבקתם את חוקי האבטחה.':'לא הצלחתי להתחבר ל-Firebase. בדקו את ההגדרות ונסו שוב.')}};
+    catch(err){$('#gGo').disabled=false;fs=null;gErr(err&&err.code==='timeout'?'Firebase לא עונה. בדקו שיצרתם את מסד הנתונים Firestore ונסו שוב.':/permission/.test(err&&err.code||'')?'Firebase חסם את הכתיבה. בדקו שיצרתם Firestore והדבקתם את חוקי האבטחה.':'לא הצלחתי להתחבר ל-Firebase. בדקו את ההגדרות ונסו שוב.')}};
 }
 function linkScreen(){
   const L=link();
@@ -654,7 +654,10 @@ function joinScreen(){
 function badLink(t){showGate(`${heroSVG}<h2>אופס</h2><p>${esc(t)}</p><div class="prow" style="justify-content:center"><button class="btn ghost" type="button" id="gReset">להקים צ'אט חדש</button></div>`);
   $('#gReset').onclick=()=>{ls.del('tamar-cfg');ls.del('tamar-me');cfg=null;ME=null;fs=null;setupScreen()}}
 let app=null;
-function initFs(c){if(!app)app=initializeApp(c);fs=getFirestore(app)}
+function initFs(c){if(!app)app=initializeApp(c);fs=c.db&&c.db!=='(default)'?getFirestore(app,c.db):getFirestore(app)}
+async function pickDb(c){try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents/rooms/probe?key=${encodeURIComponent(c.apiKey)}`);
+  if(r.status===404&&/does not exist/i.test(await r.text()))return 'default'}catch(e){}return '(default)'}
+const within=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),ms))]);
 let started=false;
 function startApp(){
   if(started)return;started=true;
@@ -676,7 +679,7 @@ async function boot(){
     history.replaceState(null,'',location.pathname+location.search)}
   if(!cfg){setupScreen();return}
   try{initFs(cfg.c)}catch(e){badLink('ההגדרות של הצ\'אט לא תקינות.');return}
-  let room;try{room=await getDoc(doc(fs,'rooms',R()))}catch(e){badLink(/permission/.test(e&&e.code||'')?'אין הרשאה למסד הנתונים. בדקו את חוקי האבטחה ב-Firestore.':'אין חיבור כרגע. נסו לרענן.');return}
+  let room;try{room=await within(getDoc(doc(fs,'rooms',R())),20000)}catch(e){badLink(/permission/.test(e&&e.code||'')?'אין הרשאה למסד הנתונים. בדקו את חוקי האבטחה ב-Firestore.':'אין חיבור כרגע. נסו לרענן.');return}
   if(!room.exists()){badLink('הקישור הזה לא עובד. בקשו קישור חדש.');return}
   KEY=typeof room.data().k==='string'?room.data().k:'';
   if(!ME||!ME.id){joinScreen();return}

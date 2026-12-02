@@ -685,7 +685,8 @@ function render(){
   tab==='chat'?renderChat():renderAsk();
   if(atBottom||stickNext){chat.scrollTop=chat.scrollHeight;stickNext=false}
 }
-const drawChips=()=>{chips.innerHTML=WHO.map(w=>`<button class="chip" type="button" aria-pressed="${A.who===w}">${esc(w)}</button>`).join('')};
+const whoList=()=>/^תמר/.test(String(ME&&ME.name||'').trim())?['ישי',...WHO.map(w=>w==='אמא/אבא'?'אבא':w)]:WHO;
+const drawChips=()=>{chips.innerHTML=whoList().map(w=>`<button class="chip" type="button" aria-pressed="${A.who===w}">${esc(w)}</button>`).join('')};
 chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const w=b.textContent;A.who=A.who===w?'':w;drawChips();saveA()};
 sit.value=A.sit;sit.oninput=()=>{A.sit=sit.value;saveA()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;
@@ -830,7 +831,7 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({co
 let started=false;
 function startApp(){
   if(started)return;started=true;
-  syncUI();render();maybeTour();
+  drawChips();syncUI();render();maybeTour();
   const timer=setTimeout(()=>{if(!loaded){loadNote='לא מצליחה להגיע לצ\'אט כרגע. בדקו את החיבור.';render()}},10000);
   onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(300)),snap=>{
     clearTimeout(timer);loaded=true;loadNote='';

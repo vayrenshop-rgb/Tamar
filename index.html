@@ -264,8 +264,8 @@ const dur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+String
 const link=()=>location.origin+location.pathname+'#j='+b64e({r:cfg.r,c:cfg.c});
 
 /* ---------- AI (Gemini, free tier) ---------- */
-const MODELS=['gemini-flash-latest','gemini-3.5-flash','gemini-2.5-flash'];
-let modelI=ls.get('tamar-model',0);if(!(modelI>=0&&modelI<MODELS.length))modelI=0;
+const MODELS=['gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.5-flash','gemini-flash-lite-latest'];
+let modelI=0;
 const toParts=c=>typeof c==='string'?[{text:c}]:c;
 async function claude(messages,{system,max=4096,onText}={}){
   if(!KEY)throw {code:'nokey'};
@@ -274,9 +274,9 @@ async function claude(messages,{system,max=4096,onText}={}){
     const url=`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[i]}:${onText?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(KEY)}`;
     let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body})}catch(e){throw {code:'net'}}
     if(!r.ok){let m='';try{const j=await r.json();m=j&&j.error&&j.error.message||''}catch(e){}
-      if(i<MODELS.length-1&&(r.status===404||(r.status===429&&/limit: ?0\b/.test(m))||(r.status===400&&/not found|not supported/i.test(m)))){continue}
+      if(i<MODELS.length-1&&(r.status===404||r.status>=500||r.status===429||(r.status===400&&/not found|not supported|no longer/i.test(m)))){continue}
       throw {code:r.status,message:m}}
-    if(i!==modelI){modelI=i;ls.set('tamar-model',i)}
+    
     const pick=j=>((j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
     if(!onText){const t=pick(await r.json());if(!t)throw {code:'empty'};return t}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';

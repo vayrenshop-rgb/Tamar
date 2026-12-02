@@ -312,20 +312,23 @@ const dur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+String
 const link=()=>location.origin+location.pathname+'#j='+b64e({r:cfg.r,c:cfg.c});
 
 /* ---------- AI (Gemini, free tier) ---------- */
-const MODELS=['gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest'];
+const MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash','gemini-flash-latest'];
+const COOL={};const cool=(m,ms)=>{COOL[m]=Date.now()+ms};
 let modelI=0;
 const toParts=c=>typeof c==='string'?[{text:c}]:c;
 let ctrl=null;
 async function claude(messages,{system,max=4096,onText,signal}={}){
   if(!KEY)throw {code:'nokey'};
   const body=JSON.stringify({systemInstruction:{parts:[{text:system||''}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:toParts(m.content)})),generationConfig:{maxOutputTokens:max,temperature:.9}});
-  for(let i=modelI;i<MODELS.length;i++){
-    const url=`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[i]}:${onText?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(KEY)}`;
+  const order=[...MODELS.filter(m=>!(COOL[m]>Date.now())),...MODELS.filter(m=>COOL[m]>Date.now())];
+  for(let i=modelI;i<order.length;i++){const MODEL=order[i];
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:${onText?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(KEY)}`;
     const lc=new AbortController(),onAb=()=>lc.abort();if(signal){if(signal.aborted)throw {code:'abort'};signal.addEventListener('abort',onAb,{once:true})}
-    let slow=false;const tm=setTimeout(()=>{slow=true;lc.abort()},30000);
-    let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body,signal:lc.signal})}catch(e){clearTimeout(tm);if(slow&&!(signal&&signal.aborted)&&i<MODELS.length-1)continue;throw {code:e&&e.name==='AbortError'&&!slow?'abort':'net'}}
+    let slow=false;const tm=setTimeout(()=>{slow=true;lc.abort()},20000);
+    let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body,signal:lc.signal})}catch(e){clearTimeout(tm);if(slow&&!(signal&&signal.aborted)&&i<MODELS.length-1){cool(MODEL,120000);continue}throw {code:e&&e.name==='AbortError'&&!slow?'abort':'net'}}
     clearTimeout(tm);
     if(!r.ok){let m='';try{const j=await r.json();m=j&&j.error&&j.error.message||''}catch(e){}
+      if(r.status===429)cool(MODEL,15*60000);else if(r.status>=500)cool(MODEL,3*60000);else if(r.status===404)cool(MODEL,864e5);
       if(i<MODELS.length-1&&(r.status===404||r.status>=500||r.status===429||(r.status===400&&/not found|not supported|no longer/i.test(m)))){continue}
       throw {code:r.status,message:m}}
     

@@ -131,7 +131,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .ib.send{background:var(--gold);color:#3a1a08}
 .ib.send:disabled{opacity:.5;cursor:default}
 .ib.send.stop{background:#d9452b;color:#fff}
-#mic.on{background:#d9452b;color:#fff;animation:pulse 1.2s infinite}
+#dic.on,#mic.on{background:#d9452b;color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,69,43,.5)}100%{box-shadow:0 0 0 14px rgba(217,69,43,0)}}
 .recbar{display:flex;align-items:center;gap:10px;min-height:48px}
 .recdot{width:12px;height:12px;border-radius:50%;background:#d9452b;animation:blink 1s infinite}
@@ -210,7 +210,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <div class="row" id="row">
 <button class="ib" id="attB" type="button" aria-label="צירוף תמונה או סרטון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
 <textarea id="ta" rows="1" aria-label="ההודעה"></textarea>
-<button class="ib" id="mic" type="button" aria-label="הכתבה בקול (לחיצה ארוכה בצ'אט: הודעה קולית)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="ib" id="dic" type="button" aria-label="תמלול: מדברים והוא כותב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l4-11 4 11M4.5 14h5"/><path d="M14 8h7M14 12h7M14 16h5"/></svg></button>
+<button class="ib" id="mic" type="button" aria-label="הקלטה קולית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button class="ib send" id="send" type="button" aria-label="שליחה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <input id="file" type="file" accept="image/*,video/*" hidden>
 </div>
@@ -364,7 +365,7 @@ return `השם שלך הוא ישי, והאפליקציה נקראת ישי. א�
 ${ADDR[effAddr()]}
 מי זה מי: ${String(ME&&ME.name||'').trim()?`המשתמש שמדבר איתך עכשיו הוא ${String(ME.name).trim()}. `:''}תמר היא בת: כשמדברים עליה או אליה, תמיד לשון נקבה ("היא כתבה", "היא התכוונה"). ישי (המשתמש, לא אתה הבוט) הוא בן: עליו ואליו תמיד לשון זכר ("הוא כתב", "הוא התכוון"). על כל אדם אחר, תבין את המגדר לפי השם, לפי איך שהמשתמש מדבר עליו ("היא אמרה לי", "הוא שלח") ולפי מה ששמור בזיכרון. אם באמת לא ברור, תשאל בקצרה או תנסח בלי מגדר. אף פעם לא לכתוב "כתב/ה" או "החבר/ה".
 חשוב מאוד: תפנה אל המשתמש תמיד במין הנכון. אל תפנה לבחורה בלשון זכר ואל תפנה לבחור בלשון נקבה.
-אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. לחיצה על המיקרופון = הכתבה (מדברים והוא כותב), לחיצה ארוכה עליו בצ'אט = הקלטה קולית. לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו.
+אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. כפתור המיקרופון = הקלטה קולית, כפתור האותיות לידו = תמלול (מדברים והוא כותב בתיבה). לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו.
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
@@ -645,7 +646,7 @@ function renderTour(){const f=effAddr()!=='bro',n=esc(String(ME&&ME.name||'').tr
   pane.innerHTML=`<h3>${f?'ברוכה הבאה':'ברוך הבא'} ${n}! 👋</h3><p class="fine">ככה זה עובד, דקה וסיימנו:</p>
 ${S('💬',"הצ'אט שלנו","צ'אט פרטי רק לשניים. כותבים הודעה ושולחים עם החץ.")}
 ${S('📎','תמונות וסרטונים',`לוחצים על כפתור התמונה ליד התיבה ובוחרים מהגלריה. אפשר ללחוץ "להפוך לחד-פעמי" ואז רואים אותה רק פעמיים.`)}
-${S('🎙️','קול',`לחיצה על המיקרופון: מדברים והוא כותב בשבילך. לחיצה ארוכה עליו בצ'אט: הקלטה קולית.`)}
+${S('🎙️','קול',`כפתור המיקרופון: הקלטה קולית (שומעים אותך). כפתור האותיות ליד: תמלול, מדברים והוא כותב את המילים בתיבה.`)}
 ${S('👆','לחיצה ארוכה על הודעה',`נפתח תפריט: העתקה, "מה התכוונו?" (ישי מסביר אותה) או מחיקה לשנינו.`)}
 ${S('🤔','מה התכוונו?',`מדביקים הודעה או צילום מסך ממישהו, וישי מסביר מה הוא רצה ומה כדאי לענות. הוא זוכר אנשים ופרטים, ואפשר גם לשאול אותו איך משתמשים באתר.`)}
 ${S('🎯','משימה יומית',`הכפתור עם המטרה למעלה. כל יום משימה קטנה ומצחיקה. נקודה אדומה = יש משימה שעוד לא עשית.`)}
@@ -736,13 +737,14 @@ function dictate(){
   rcg.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+' ';else interim+=t}
     ta.value=((dictBase?dictBase+' ':'')+fin+interim).trim();grow()};
   rcg.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')say('צריך לאשר גישה למיקרופון כדי להכתיב.');else if(ev.error!=='no-speech'&&ev.error!=='aborted')say('ההכתבה נעצרה. נסו שוב.')};
-  rcg.onend=()=>{rcg=null;mic.classList.remove('on');mic.setAttribute('aria-pressed','false')};
-  try{rcg.start();mic.classList.add('on');mic.setAttribute('aria-pressed','true');say('מדברים… מה שתגידו נכתב בתיבה. לחיצה נוספת עוצרת.')}catch(e){rcg=null;startRec()}
+  rcg.onend=()=>{rcg=null;dicB.classList.remove('on');dicB.setAttribute('aria-pressed','false')};
+  try{rcg.start();dicB.classList.add('on');dicB.setAttribute('aria-pressed','true');say('מדברים… מה שתגידו נכתב בתיבה. לחיצה נוספת על כפתור התמלול עוצרת.')}catch(e){rcg=null;say('התמלול לא עובד בדפדפן הזה. אפשר להשתמש במיקרופון של המקלדת.')}
 }
 let lp=0,lpFired=false;
 mic.addEventListener('pointerdown',()=>{lpFired=false;if(tab!=='chat'||rcg)return;lp=setTimeout(()=>{lpFired=true;startRec()},600)});
 ['pointerup','pointerleave','pointercancel'].forEach(t=>mic.addEventListener(t,()=>clearTimeout(lp)));
-mic.onclick=()=>{if(lpFired){lpFired=false;return}if(rec)return;if(SR)dictate();else startRec()};$('#recX').onclick=()=>stopRec(false);$('#recS').onclick=()=>stopRec(true);
+mic.onclick=()=>{if(lpFired){lpFired=false;return}if(rec)return;if(rcg){try{rcg.stop()}catch(e){}}startRec()};
+const dicB=$('#dic');if(!SR)dicB.hidden=true;dicB.onclick=()=>{if(rec)return;dictate()};$('#recX').onclick=()=>stopRec(false);$('#recS').onclick=()=>stopRec(true);
 $('#vclose').onclick=closeViewer;
 vimg.oncontextmenu=e=>e.preventDefault();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!sheet.hidden)sheet.hidden=true}});
@@ -833,7 +835,7 @@ function startApp(){
   if(started)return;started=true;
   drawChips();syncUI();render();maybeTour();
   const timer=setTimeout(()=>{if(!loaded){loadNote='לא מצליחה להגיע לצ\'אט כרגע. בדקו את החיבור.';render()}},10000);
-  onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(300)),snap=>{
+  onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(200)),snap=>{
     clearTimeout(timer);loaded=true;loadNote='';
     M=snap.docs.map(d=>{const v=d.data()||{};return {...v,id:d.id}}).filter(m=>typeof m.from==='string').reverse();
     if(tab==='chat')render();updUnread();cleanup();learnSoon();

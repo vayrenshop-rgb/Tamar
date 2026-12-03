@@ -405,8 +405,8 @@ const tamarHTML=(key,o,close)=>`<div class="${close?'exp':'botrow'}"><svg class=
 
 /* ---------- shared chat ---------- */
 function chatMsgHTML(m){
-  const mine=m.from===me();let body='';
-  if(m.rep&&typeof m.rep.id==='string')body+=`<button class="quote" type="button" data-goto="${esc(m.rep.id)}"><b>${esc(m.rep.from===me()?'אני':nameOf(m.rep.from))}</b>${esc(String(m.rep.t||''))}</button>`;
+  const mine=isMe(m.from);let body='';
+  if(m.rep&&typeof m.rep.id==='string')body+=`<button class="quote" type="button" data-goto="${esc(m.rep.id)}"><b>${esc(isMe(m.rep.from)?'אני':nameOf(m.rep.from))}</b>${esc(String(m.rep.t||''))}</button>`;
   if(m.img&&!m.once)body+=`<button class="pic" type="button" data-pic="${esc(m.img)}" aria-label="פתיחת התמונה"><img data-img="${esc(m.img)}" alt="תמונה"></button>`;
   if(m.vid&&!m.once)body+=`<button class="vid" type="button" data-vid="${esc(m.vid)}">${IC.play}<span>סרטון · לחצו לצפייה</span></button>`;
   if(m.once){const v=+m.views||0,what=m.vid?'סרטון':'תמונה';
@@ -423,7 +423,7 @@ const chatEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" 
 <button class="btn" type="button" id="shareE">לשלוח לה את הקישור</button></div>`;
 function renderChat(){
   if(!loaded){log.innerHTML=`<div class="empty"><p>${loadNote?esc(loadNote):DOTS}</p></div>`;return}
-  const lm=[...M].reverse().find(m=>m.from===me());lastMine=lm?lm.id:'';if(lm&&lm.pend)setTimeout(()=>{if(tab==='chat')render()},16000);
+  const lm=[...M].reverse().find(m=>isMe(m.from));lastMine=lm?lm.id:'';if(lm&&lm.pend)setTimeout(()=>{if(tab==='chat')render()},16000);
   const pn=nameOf(partnerId()),typ=typAt&&Date.now()-typAt<7000?`<div class="typing">${esc(pn)} ${/^תמר/.test(pn)?'מקלידה':'מקליד'}…</div>`:'';if(typ)setTimeout(()=>{if(tab==='chat'&&typAt&&Date.now()-typAt>=7000)render()},7100);
   log.innerHTML=(M.length?M.map(chatMsgHTML).join('')+typ:chatEmpty())+(loadNote?`<p class="note">${esc(loadNote)}</p>`:'');
   fillImgs();
@@ -456,18 +456,21 @@ log.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-lpX)+Math.abs(ev.
 log.addEventListener('contextmenu',ev=>{const b=ev.target.closest('[data-mid]');if(b){ev.preventDefault();if(!coarse())openMenu(b.dataset.mid)}});
 async function forwardAsk(id){const m=M.find(x=>x.id===id);if(!m||busy)return;selMsg='';delSure='';
   ls.set('tamar-intro',true);if(A.intro){A.intro=false;if(A.msgs.length===1&&A.msgs[0].role==='assistant')A.msgs=[];saveA()}
-  const mine=m.from===me(),who=mine?'':(nameOf(m.from)==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(m.from)),wf=/^תמר/.test(who);
+  const mine=isMe(m.from),who=mine?'':(nameOf(m.from)==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(m.from)),wf=/^תמר/.test(who);
   tab='ask';ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render();
   let voice;if(m.audio){try{const d=await getBlob(m.audio);voice={blob:await (await fetch(d)).blob(),dur:m.dur||0}}catch(e){}}
   if(m.img&&!m.once){try{const d=imgCache.get(m.img)||await getBlob(m.img);if(d){pending=await (await fetch(d)).blob();showAtt()}}catch(e){}}
   const what=m.text?`: "${m.text}"`:m.audio?' הודעה קולית (מצורפת)':' תמונה (מצורפת)';
   ta.value=mine?`אני כתבתי ל${nameOf(partnerId())} בצ'אט שלנו${what}. איך זה נשמע לצד השני?`:`${who} ${wf?'כתבה':'כתב'} לי בצ'אט שלנו${what}. מה ${wf?'היא התכוונה':'הוא התכוון'}?`;grow();
   sendAsk(voice)}
-const partnerId=()=>{const m=M.find(x=>x.from!==me());if(m)return m.from;const ids=Object.keys(people).filter(i=>i!==me());return ids[0]||''};
+const nm1=n=>String(n||'').trim().split(/\s+/)[0];
+const isMe=id=>!!id&&(id===me()||(!!nm1(ME&&ME.name)&&!!people[id]&&nm1(people[id].name)===nm1(ME&&ME.name)));
+const others=()=>Object.keys(people).filter(i=>!isMe(i));
+const partnerId=()=>{const m=[...M].reverse().find(x=>!isMe(x.from));if(m)return m.from;return others()[0]||''};
 function chatCtx(){if(!M.length)return '';const pn=nameOf(partnerId());
-  const L=M.slice(-80).map(x=>`${x.from===me()?'המשתמש':nameOf(x.from)} (${fmt(x.at)}): ${(x.text||'').slice(0,500)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.vid?' [סרטון]':''}${x.audio?' [הודעה קולית]':''}`).join('\n');
+  const L=M.slice(-80).map(x=>`${isMe(x.from)?'המשתמש':nameOf(x.from)} (${fmt(x.at)}): ${(x.text||'').slice(0,500)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.vid?' [סרטון]':''}${x.audio?' [הודעה קולית]':''}`).join('\n');
   return `\n\nהצ'אט הפרטי של המשתמש עם ${pn} באפליקציה (מהישן לחדש). יש לך גישה אליו תמיד. תשתמשי בו כדי להבין את ההקשר ואת מה שקורה ביניהם, אבל אל תצטטי ממנו סתם:\n${L}`}
-async function delMsg(id){const m=M.find(x=>x.id===id);if(!m||m.from!==me())return;selMsg='';delSure='';
+async function delMsg(id){const m=M.find(x=>x.id===id);if(!m||!isMe(m.from))return;selMsg='';delSure='';
   try{await deleteDoc(doc(fs,'rooms',R(),'msgs',id));const bid=m.img||m.vid||m.audio;if(bid)delBlob(bid);delete EXP[id];say('')}catch(e){say(fsErr(e))}render()}
 async function postMsg(data){stickNext=true;const rep=replyTo&&tab==='chat'?{id:replyTo.id,from:replyTo.from,t:snipOf(replyTo)}:null;replyTo=null;showRep();
   await addDoc(collection(fs,'rooms',R(),'msgs'),{from:me(),at:Date.now(),text:'',...data,...(rep?{rep}:{})});typingPing(false);pushPartner()}
@@ -487,7 +490,7 @@ async function sendChat(){
   busy=false;sendB.disabled=false;
 }
 async function openOnce(id){
-  const m=M.find(x=>x.id===id);if(!m||m.from===me()||m.gone)return;
+  const m=M.find(x=>x.id===id);if(!m||isMe(m.from)||m.gone)return;
   const v=+m.views||0;if(v>=2)return;
   const bid=m.vid||m.img;if(m.vid)say('טוען את הסרטון…');
   let d=null;try{d=await getBlob(bid)}catch(e){}
@@ -506,7 +509,7 @@ async function showViewer(src,cap,video){$('#vcap').textContent=cap||'';vimg.hid
   if(video){try{const b=await (await fetch(src)).blob();vvid.src=URL.createObjectURL(b)}catch(e){vvid.src=src}}else vimg.src=src;
   viewer.hidden=false;$('#vclose').focus();if(video)vvid.play().catch(()=>{})}
 function cleanup(){
-  M.filter(m=>m.once&&!m.gone&&(+m.views||0)>=2&&m.from!==me()&&!cleaned.has(m.id)&&!(viewing&&viewing.id===m.id)).forEach(m=>{cleaned.add(m.id);
+  M.filter(m=>m.once&&!m.gone&&(+m.views||0)>=2&&!isMe(m.from)&&!cleaned.has(m.id)&&!(viewing&&viewing.id===m.id)).forEach(m=>{cleaned.add(m.id);
     setTimeout(async()=>{await delBlob(m.vid||m.img);try{await updateDoc(doc(fs,'rooms',R(),'msgs',m.id),{gone:true})}catch(e){}},500)});
 }
 /* voice notes */
@@ -546,7 +549,7 @@ async function explainMsg(id){
   const m=M.find(x=>x.id===id);if(!m||(EXP[id]&&!EXP[id].done))return;
   const o={text:'',done:false};EXP[id]=o;render();
   const idx=M.indexOf(m),pn=nameOf(m.from);
-  const hist=M.slice(Math.max(0,idx-30),idx+1).map(x=>`${x.from===me()?'אני':nameOf(x.from)}: ${(x.text||'').slice(0,400)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.audio?' [הודעה קולית]':''}`).join('\n');
+  const hist=M.slice(Math.max(0,idx-30),idx+1).map(x=>`${isMe(x.from)?'אני':nameOf(x.from)}: ${(x.text||'').slice(0,400)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.audio?' [הודעה קולית]':''}`).join('\n');
   const st=styles[m.from]&&typeof styles[m.from].notes==='string'?styles[m.from].notes:'';
   const prompt=`איך ${pn} בדרך כלל מתנסח/ת (תשתמשי בזה כדי להבין אותו/ה): ${st||'עוד לא למדתי. תפרשי לפי השיחה.'}
 
@@ -676,7 +679,7 @@ ${S('🔴','הודעות חדשות',`טיפה אדומה עם מספר על "ה
 <div class="prow"><button class="btn" type="button" id="closeSheet">יאללה, הבנתי</button></div>`}
 function maybeTour(){if(!ME||ls.get('tamar-tour2',false))return;ls.set('tamar-tour2',true);sheetMode='tour';sheet.hidden=false;renderTour()}
 let sheetMode='';
-function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&(!TS.st||(DQ.day===today()&&!DQ.a[me()])));if(!sheet.hidden&&sheetMode==='task'&&!(document.activeElement&&document.activeElement.id==='dqT'))renderTaskSheet()}
+function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&(!TS.st||(DQ.day===today()&&!Object.keys(DQ.a).some(i=>isMe(i)&&DQ.a[i]))));if(!sheet.hidden&&sheetMode==='task'&&!(document.activeElement&&document.activeElement.id==='dqT'))renderTaskSheet()}
 function renderTaskSheet(){if(!ME)return;const t=taskToday(),fem=effAddr()!=='bro';
   const body=TS.st==='done'?`<p class="fine" style="margin-top:12px">✅ ביצעת את המשימה של היום! מחר מחכה משימה חדשה.</p>`
    :TS.st==='skip'?`<p class="fine" style="margin-top:12px">😴 היום נחים. מחר מחכה משימה חדשה.</p>`
@@ -693,7 +696,7 @@ let SEEN=ls.get('tamar-seen',null);if(typeof SEEN!=='number'){SEEN=Date.now();ls
 function updUnread(){if(!ME)return;
   if(tab==='chat'&&!document.hidden&&M.length){const last=Math.max(...M.map(m=>Number(m.at)||0));if(last>SEEN){SEEN=last;ls.set('tamar-seen',SEEN)}
     const mp=people[me()];if(fs&&ME&&(!mp||!(+mp.seen>=SEEN))){if(mp)mp.seen=SEEN;updateDoc(doc(fs,'rooms',R(),'people',me()),{seen:SEEN}).catch(()=>{})}}
-  const n=M.filter(m=>m.from!==me()&&(Number(m.at)||0)>SEEN).length,b=$('#unread');
+  const n=M.filter(m=>!isMe(m.from)&&(Number(m.at)||0)>SEEN).length,b=$('#unread');
   if(b){b.hidden=!n;b.textContent=n>99?'99+':String(n)}document.title=n?`(${n}) ישי`:'ישי'}
 document.addEventListener('visibilitychange',()=>{updUnread();if(!document.hidden)dqListen()});
 function syncUI(){
@@ -714,16 +717,16 @@ const snipOf=m=>m.text?m.text.slice(0,80):m.vid?'🎬 סרטון':m.img?'📷 ת
 const reOf=m=>{const r={...(m.re&&typeof m.re==='object'?m.re:{})};for(const k in m)if(k.startsWith('re.'))r[k.slice(3)]=m[k];return r};
 const reactsHTML=m=>{const v=Object.values(reOf(m)).filter(x=>typeof x==='string'&&x);return v.length?`<div class="reacts">${esc(v.join(' '))}</div>`:''};
 function showRep(){const b=$('#repbar');if(!b)return;if(!replyTo){b.hidden=true;b.innerHTML='';return}b.hidden=false;
-  b.innerHTML=`<span>↩️ תגובה ל<b>${esc(replyTo.from===me()?'עצמי':nameOf(replyTo.from))}</b>: ${esc(snipOf(replyTo))}</span><button type="button" id="repX" aria-label="ביטול התגובה">×</button>`}
+  b.innerHTML=`<span>↩️ תגובה ל<b>${esc(isMe(replyTo.from)?'עצמי':nameOf(replyTo.from))}</b>: ${esc(snipOf(replyTo))}</span><button type="button" id="repX" aria-label="ביטול התגובה">×</button>`}
 function typingPing(on){if(!fs||!ME)return;const n=Date.now();if(on&&n-typT<3000)return;if(!on&&!typT)return;typT=on?n:0;updateDoc(doc(fs,'rooms',R(),'people',me()),{typing:on?n:0}).catch(()=>{})}
 const okTopic=t=>typeof t==='string'&&/^[\w-]{10,64}$/.test(t);
 function ntPost(topic,message){if(!okTopic(topic))return Promise.resolve();return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title:'ישי',message,click:location.origin+location.pathname,tags:['speech_balloon']})}).catch(()=>{})}
-function pushPartner(){const p=people[partnerId()],n=Date.now();if(!p||!okTopic(p.nt)||n-ntLast<15000)return;ntLast=n;ntPost(p.nt,`הודעה חדשה מ${String(ME&&ME.name||'').trim()} 💬`)}
+function pushPartner(){const n=Date.now(),tp=[...new Set(others().map(i=>(people[i]||{}).nt).filter(okTopic))];if(!tp.length||n-ntLast<15000)return;ntLast=n;tp.forEach(t=>ntPost(t,`הודעה חדשה מ${String(ME&&ME.name||'').trim()} 💬`))}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderLearn()});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function notifyNew(){const ids=new Set(M.map(m=>m.id));
-  if(knownIds){const nw=M.filter(m=>!knownIds.has(m.id)&&m.from!==me());if(nw.length)typAt=0;
+  if(knownIds){const nw=M.filter(m=>!knownIds.has(m.id)&&!isMe(m.from));if(nw.length)typAt=0;
     if(nw.length&&document.hidden&&window.Notification&&Notification.permission==='granted'){const n=nameOf(nw[nw.length-1].from),body=nw.length>1?`${nw.length} הודעות חדשות מ${n}`:`הודעה חדשה מ${n} 💬`;
       try{if(swReg)swReg.showNotification('ישי',{body,tag:'msg',renotify:true});else new Notification('ישי',{body})}catch(e){}}}
   knownIds=ids}
@@ -738,7 +741,7 @@ let DQ={day:'',a:{}},dqUnsub=null;
 const dqText=()=>{let h=7;const s=today();for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return DQS[h%DQS.length]};
 function dqListen(){if(!fs||!ME)return;const d=today();if(DQ.day===d&&dqUnsub)return;try{dqUnsub&&dqUnsub()}catch(e){}DQ={day:d,a:{}};
   dqUnsub=onSnapshot(doc(fs,'rooms',R(),'daily',d.replace(/\W/g,'_')),s=>{const v=s&&s.exists&&s.exists()?s.data():{};DQ.a=v&&v.a&&typeof v.a==='object'?v.a:{};renderTask()},()=>{})}
-function dqHTML(){const mine=DQ.a[me()],pid=partnerId(),his=pid&&DQ.a[pid],pn=pid?nameOf(pid):'',pf=/^תמר/.test(pn),f=effAddr()!=='bro';
+function dqHTML(){const pick=f=>{const k=Object.keys(DQ.a).find(i=>f(i)&&typeof DQ.a[i]==='string'&&DQ.a[i]);return k?DQ.a[k]:''};const mine=DQ.a[me()]||pick(isMe),pid=partnerId(),his=pick(i=>!isMe(i)),pn=pid?nameOf(pid):'',pf=/^תמר/.test(pn),f=effAddr()!=='bro';
   let h=`<div class="card dq"><b>💬 השאלה של היום (לשניכם)</b><p style="font-size:18px;margin-top:6px">${esc(dqText())}</p>`;
   if(typeof mine!=='string'||!mine)h+=`<p class="fine">${his?`${esc(pn)} ${pf?'כבר ענתה':'כבר ענה'}! ${f?'תעני':'תענה'} כדי לראות 👀`:`התשובה של השני תיחשף רק אחרי ש${f?'תעני':'תענה'}.`}</p><textarea class="field" id="dqT" maxlength="500" placeholder="התשובה שלי…"></textarea><div class="prow"><button class="btn" type="button" id="dqGo">לשלוח תשובה</button></div>`;
   else h+=`<p style="margin-top:6px"><b>אני:</b> ${esc(mine)}</p><p><b>${esc(pn||'השני')}:</b> ${typeof his==='string'&&his?esc(his):`<span class="fine">${pf?'עוד לא ענתה':'עוד לא ענה'}… ⏳</span>`}</p>`;
@@ -753,7 +756,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
   if(t.closest('#dqGo')){const v=($('#dqT')&&$('#dqT').value||'').trim();if(!v)return;DQ.a={...DQ.a,[me()]:v};renderTaskSheet();renderTask();
     setDoc(doc(fs,'rooms',R(),'daily',today().replace(/\W/g,'_')),{a:{[me()]:v}},{merge:true}).catch(e=>say(fsErr(e)));return}});
 let lastMine='';
-function rcptHTML(m){const p=people[partnerId()],seen=p&&+p.seen||0;
+function rcptHTML(m){const seen=Math.max(0,...others().map(i=>+((people[i]||{}).seen)||0));
   if(m.pend)return Date.now()-(+m.at||0)>15000?'<span class="rcpt bad">לא נשלחה עדיין · בדקו חיבור ⚠️</span>':'<span class="rcpt">שולח… ⏳</span>';
   return seen>=(+m.at||0)?'<span class="rcpt rd">נקראה ✓✓</span>':'<span class="rcpt">נשלחה ✓</span>'}
 const whoList=()=>/^תמר/.test(String(ME&&ME.name||'').trim())?['ישי',...WHO.map(w=>w==='אמא/אבא'?'אבא':w)]:WHO;
@@ -932,7 +935,7 @@ function startApp(){
     notifyNew();if(tab==='chat')render();updUnread();cleanup();learnSoon();
   },err=>{clearTimeout(timer);loaded=true;loadNote=fsErr(err);if(tab==='chat')render()});
   onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;
-    const pt=+((p[partnerId()]||{}).typing)||0;if(pt!==typOld){typOld=pt;typAt=pt?Date.now():0}if(tab==='chat')render();renderLearn()},()=>{});
+    const pt=Math.max(0,...others().map(i=>+((p[i]||{}).typing)||0));if(pt!==typOld){typOld=pt;typAt=pt?Date.now():0}if(tab==='chat')render();renderLearn()},()=>{});
   onSnapshot(memRef(),s=>{const t=s.exists()&&s.data().t;MEM=typeof t==='string'?t:'';renderLearn()},()=>{});
   onSnapshot(doc(fs,'rooms',R(),'meta','styles'),s=>{const b=s.exists()&&s.data().byId;styles=b&&typeof b==='object'?b:{};renderLearn()},()=>{});
 }

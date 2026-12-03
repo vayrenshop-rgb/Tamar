@@ -9,6 +9,7 @@
 <title>ישי</title>
 <link rel="icon" type="image/svg+xml" href="data:,">
 <link rel="apple-touch-icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Varela+Round&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +67,15 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .them .bub{background:var(--card);border:1px solid var(--line);border-start-start-radius:6px}
 .tx{white-space:pre-wrap}
 .tm{display:block;font-size:12px;opacity:.65;margin-top:2px;text-align:end}
+.rcpt{font-size:12px;color:var(--mute);margin-top:3px}.rcpt.rd{color:#2a8bd8;font-weight:700}.rcpt.bad{color:#d9452b}
+.reacts{margin-top:-6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:15px;position:relative}
+.emo{display:flex;gap:6px;margin-top:6px}.emo button{font-size:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0}
+.quote{display:block;width:100%;text-align:start;border:0;border-inline-start:3px solid var(--gold);background:rgba(127,127,127,.18);color:inherit;border-radius:8px;padding:5px 8px;margin-bottom:6px;font-size:13px;font-family:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote b{display:block;font-size:12px}
+.repbar{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:12px;padding:6px 12px;font-size:14px}.repbar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.repbar button{border:0;background:none;font-size:22px;color:inherit;padding:0 4px}
+.typing{align-self:flex-start;font-size:13px;color:var(--mute);padding-inline:8px}
+.bub.flash{outline:3px solid var(--gold)}
+.dq textarea{width:100%;min-height:70px;margin-top:8px;font:inherit}
 .meta{font-size:13px;color:var(--mute);margin-top:4px}
 .shot{display:block;max-width:200px;max-height:260px;border-radius:12px;margin-bottom:8px}
 .pic{display:block;padding:0;border:0;background:var(--chip);border-radius:12px;overflow:hidden;margin-bottom:6px}
@@ -206,6 +216,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <footer class="comp"><div class="in">
 <div class="note" id="note" hidden></div>
 <div class="att" id="att" hidden></div>
+<div class="repbar" id="repbar" hidden></div>
 <div class="recbar" id="recbar" hidden><span class="recdot"></span><span id="recT">0:00</span><button class="btn ghost" type="button" id="recX">ביטול</button><button class="btn" type="button" id="recS">שליחה</button></div>
 <div class="row" id="row">
 <button class="ib" id="attB" type="button" aria-label="צירוף תמונה או סרטון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
@@ -365,7 +376,7 @@ return `השם שלך הוא ישי, והאפליקציה נקראת ישי. א�
 ${ADDR[effAddr()]}
 מי זה מי: ${String(ME&&ME.name||'').trim()?`המשתמש שמדבר איתך עכשיו הוא ${String(ME.name).trim()}. `:''}תמר היא בת: כשמדברים עליה או אליה, תמיד לשון נקבה ("היא כתבה", "היא התכוונה"). ישי (המשתמש, לא אתה הבוט) הוא בן: עליו ואליו תמיד לשון זכר ("הוא כתב", "הוא התכוון"). על כל אדם אחר, תבין את המגדר לפי השם, לפי איך שהמשתמש מדבר עליו ("היא אמרה לי", "הוא שלח") ולפי מה ששמור בזיכרון. אם באמת לא ברור, תשאל בקצרה או תנסח בלי מגדר. אף פעם לא לכתוב "כתב/ה" או "החבר/ה".
 חשוב מאוד: תפנה אל המשתמש תמיד במין הנכון. אל תפנה לבחורה בלשון זכר ואל תפנה לבחור בלשון נקבה.
-אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. כפתור המיקרופון = הקלטה קולית, כפתור האותיות לידו = תמלול (מדברים והוא כותב בתיבה). לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו.
+אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. כפתור המיקרופון = הקלטה קולית, כפתור האותיות לידו = תמלול (מדברים והוא כותב בתיבה). לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: תגובה להודעה (ציטוט), אימוג'י, העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית ו"השאלה של היום" (שאלה לשניהם, רואים את התשובה של השני רק אחרי שעונים), כפתור המנורה גם מפעיל התראות לטלפון ומתקין את האתר כאפליקציה, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו.
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
@@ -395,6 +406,7 @@ const tamarHTML=(key,o,close)=>`<div class="${close?'exp':'botrow'}"><svg class=
 /* ---------- shared chat ---------- */
 function chatMsgHTML(m){
   const mine=m.from===me();let body='';
+  if(m.rep&&typeof m.rep.id==='string')body+=`<button class="quote" type="button" data-goto="${esc(m.rep.id)}"><b>${esc(m.rep.from===me()?'אני':nameOf(m.rep.from))}</b>${esc(String(m.rep.t||''))}</button>`;
   if(m.img&&!m.once)body+=`<button class="pic" type="button" data-pic="${esc(m.img)}" aria-label="פתיחת התמונה"><img data-img="${esc(m.img)}" alt="תמונה"></button>`;
   if(m.vid&&!m.once)body+=`<button class="vid" type="button" data-vid="${esc(m.vid)}">${IC.play}<span>סרטון · לחצו לצפייה</span></button>`;
   if(m.once){const v=+m.views||0,what=m.vid?'סרטון':'תמונה';
@@ -404,14 +416,16 @@ function chatMsgHTML(m){
   if(m.audio)body+=`<button class="voice${playing===m.audio?' on':''}" type="button" data-aud="${esc(m.audio)}">${playing===m.audio?IC.pause:IC.play}<span>הודעה קולית · ${esc(dur(m.dur))}</span></button>`;
   if(m.text)body+=`<div class="tx">${esc(m.text)}</div>`;
   const ex=EXP[m.id];
-  return `<div class="msg ${mine?'me':'them'}"><div class="bub${selMsg===m.id?' sel':''}" data-mid="${esc(m.id)}">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${selMsg===m.id?`<div class="acts">${m.text?`<button class="tb" type="button" data-act="copy" data-id="${esc(m.id)}">${IC.cp}<span>העתקה</span></button>`:''}${m.text||m.audio||(m.img&&!m.once)?`<button class="tb" type="button" data-act="ask" data-id="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${mine?`<button class="tb del" type="button" data-act="del" data-id="${esc(m.id)}">${IC.trash}<span>${delSure===m.id?'בטוח? לחיצה נוספת מוחקת':'מחיקה לשנינו'}</span></button>`:''}</div>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
+  return `<div class="msg ${mine?'me':'them'}"><div class="bub${selMsg===m.id?' sel':''}" data-mid="${esc(m.id)}">${body}<span class="tm">${esc(fmt(m.at))}</span></div>${reactsHTML(m)}${m.id===lastMine?rcptHTML(m):''}${selMsg===m.id?`<div class="acts"><button class="tb" type="button" data-act="rep" data-id="${esc(m.id)}"><span>↩️ תגובה</span></button>${m.text?`<button class="tb" type="button" data-act="copy" data-id="${esc(m.id)}">${IC.cp}<span>העתקה</span></button>`:''}${m.text||m.audio||(m.img&&!m.once)?`<button class="tb" type="button" data-act="ask" data-id="${esc(m.id)}">${IC.palm}<span>מה התכוונו?</span></button>`:''}${mine?`<button class="tb del" type="button" data-act="del" data-id="${esc(m.id)}">${IC.trash}<span>${delSure===m.id?'בטוח? לחיצה נוספת מוחקת':'מחיקה לשנינו'}</span></button>`:''}</div><div class="emo">${EMO.map(e=>`<button type="button" data-re="${e}" data-id="${esc(m.id)}" aria-label="תגובה ${e}">${e}</button>`).join('')}</div>`:''}${ex?tamarHTML('x'+m.id,ex,true):''}</div>`;
 }
 const chatEmpty=()=>`<div class="empty"><svg class="hero" viewBox="0 0 120 120" aria-hidden="true"><use href="#palm"/></svg><h2>פה מדברים רק שניכם</h2>
 <p>לחיצה ארוכה על הודעה (במחשב: לחיצה רגילה) פותחת העתקה, מחיקה ו"מה התכוונו?". ככל שתכתבו יותר, הצ'אט יכיר אתכם יותר טוב.</p>
 <button class="btn" type="button" id="shareE">לשלוח לה את הקישור</button></div>`;
 function renderChat(){
   if(!loaded){log.innerHTML=`<div class="empty"><p>${loadNote?esc(loadNote):DOTS}</p></div>`;return}
-  log.innerHTML=(M.length?M.map(chatMsgHTML).join(''):chatEmpty())+(loadNote?`<p class="note">${esc(loadNote)}</p>`:'');
+  const lm=[...M].reverse().find(m=>m.from===me());lastMine=lm?lm.id:'';if(lm&&lm.pend)setTimeout(()=>{if(tab==='chat')render()},16000);
+  const pn=nameOf(partnerId()),typ=typAt&&Date.now()-typAt<7000?`<div class="typing">${esc(pn)} ${/^תמר/.test(pn)?'מקלידה':'מקליד'}…</div>`:'';if(typ)setTimeout(()=>{if(tab==='chat'&&typAt&&Date.now()-typAt>=7000)render()},7100);
+  log.innerHTML=(M.length?M.map(chatMsgHTML).join('')+typ:chatEmpty())+(loadNote?`<p class="note">${esc(loadNote)}</p>`:'');
   fillImgs();
 }
 const blobRef=id=>doc(fs,'rooms',R(),'blobs',id);
@@ -455,7 +469,8 @@ function chatCtx(){if(!M.length)return '';const pn=nameOf(partnerId());
   return `\n\nהצ'אט הפרטי של המשתמש עם ${pn} באפליקציה (מהישן לחדש). יש לך גישה אליו תמיד. תשתמשי בו כדי להבין את ההקשר ואת מה שקורה ביניהם, אבל אל תצטטי ממנו סתם:\n${L}`}
 async function delMsg(id){const m=M.find(x=>x.id===id);if(!m||m.from!==me())return;selMsg='';delSure='';
   try{await deleteDoc(doc(fs,'rooms',R(),'msgs',id));const bid=m.img||m.vid||m.audio;if(bid)delBlob(bid);delete EXP[id];say('')}catch(e){say(fsErr(e))}render()}
-async function postMsg(data){stickNext=true;await addDoc(collection(fs,'rooms',R(),'msgs'),{from:me(),at:Date.now(),text:'',...data})}
+async function postMsg(data){stickNext=true;const rep=replyTo&&tab==='chat'?{id:replyTo.id,from:replyTo.from,t:snipOf(replyTo)}:null;replyTo=null;showRep();
+  await addDoc(collection(fs,'rooms',R(),'msgs'),{from:me(),at:Date.now(),text:'',...data,...(rep?{rep}:{})});typingPing(false);pushPartner()}
 async function sendChat(){
   const text=ta.value.trim();
   if(busy||(!text&&!pending))return;
@@ -463,10 +478,12 @@ async function sendChat(){
   const img=pending,isOnce=once;pending=null;once=false;showAtt();ta.value='';grow();
   try{
     const data={text};
-    if(img&&isVid(img)){if(img.size>MAXV)throw {code:'too_big_v'};say('שולח את הסרטון…');let d=await fileData(img);if(!d.startsWith('data:video/'))d='data:video/mp4;base64,'+d.split(',')[1];const id=await putBlob(d);data.vid=id;if(isOnce){data.once=true;data.views=0}say('')}
+    if(img&&isVid(img)){let blob=img,cut=false;
+      if(img.size>3*1024*1024){try{const r=await shrinkVideo(img,(a,b)=>say(`מכין את הסרטון… ${Math.round(a)}/${Math.round(b)} שניות`));blob=r.blob;cut=r.cut}catch(e){if(img.size>MAXV)throw {code:'too_big_v'}}}
+      if(blob.size>MAXV)throw {code:'too_big_v'};say('שולח את הסרטון…');let d=await fileData(blob);if(!d.startsWith('data:video/'))d='data:video/mp4;base64,'+d.split(',')[1];const id=await putBlob(d);data.vid=id;if(isOnce){data.once=true;data.views=0}say(cut?'נשלחו 30 השניות הראשונות של הסרטון.':'')}
     else if(img){const d=await toDataURL(img);const id=await putBlob(d);if(!isOnce)imgCache.set(id,d);data.img=id;if(isOnce){data.once=true;data.views=0}}
     await postMsg(data);taskSent();
-  }catch(e){ta.value=text;grow();if(img){pending=img;once=isOnce;showAtt()}say(e&&e.code==='too_big_v'?'הסרטון גדול מדי. אפשר עד 25MB, בערך דקה של וידאו.':e&&e.code==='too_big'?'התמונה גדולה מדי.':e&&e.code==='img_dec'?'הטלפון שמר את התמונה בפורמט שהדפדפן לא יודע לפתוח (כנראה HEIC). אפשר לשלוח צילום מסך שלה, או בהגדרות המצלמה לכבות "תמונות ביעילות גבוהה".':fsErr(e))}
+  }catch(e){ta.value=text;grow();if(img){pending=img;once=isOnce;showAtt()}say(e&&e.code==='too_big_v'?'הסרטון גדול מדי. נסו סרטון קצר יותר (עד חצי דקה).':e&&e.code==='too_big'?'התמונה גדולה מדי.':e&&e.code==='img_dec'?'הטלפון שמר את התמונה בפורמט שהדפדפן לא יודע לפתוח (כנראה HEIC). אפשר לשלוח צילום מסך שלה, או בהגדרות המצלמה לכבות "תמונות ביעילות גבוהה".':fsErr(e))}
   busy=false;sendB.disabled=false;
 }
 async function openOnce(id){
@@ -499,15 +516,17 @@ async function playVoice(id){
   if(audioEl){audioEl.pause();audioEl=null}
   let d=null;try{d=await getBlob(id)}catch(e){}
   if(!d||!d.startsWith('data:audio/')){say('ההודעה הקולית לא זמינה.');return}
-  try{const b=await (await fetch(d)).blob();audioEl=new Audio(URL.createObjectURL(b));playing=id;render();
-    audioEl.onended=()=>{playing='';render()};await audioEl.play()}catch(e){playing='';render();say('לא הצלחתי לנגן את ההודעה.')}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const b=await (await fetch(d)).blob();
+  const go=async bl=>{audioEl=new Audio(URL.createObjectURL(bl));audioEl.volume=1;playing=id;render();audioEl.onended=()=>{playing='';render()};await audioEl.play()};
+  try{await go(b)}catch(e){try{await go(await toWav(b))}catch(e2){playing='';render();say('לא הצלחתי לנגן את ההודעה במכשיר הזה.')}}
 }
 let rec=null,recStream=null,recChunks=[],recT0=0,recTick=0;
 async function startRec(){
   if(!navigator.mediaDevices||!window.MediaRecorder){say('הדפדפן הזה לא תומך בהקלטה. אפשר ללחוץ על המיקרופון במקלדת ולהכתיב.');return}
-  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say('צריך לאשר גישה למיקרופון כדי להקליט.');return}
-  const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  try{rec=new MediaRecorder(recStream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){rec=new MediaRecorder(recStream)}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}})}catch(e){try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){say('צריך לאשר גישה למיקרופון כדי להקליט.');return}}
+  const mt=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{rec=new MediaRecorder(recStream,mt?{mimeType:mt,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000})}catch(e){rec=new MediaRecorder(recStream)}
   recChunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};rec.start(500);recT0=Date.now();
   $('#row').hidden=true;$('#recbar').hidden=false;say('');
   recTick=setInterval(()=>{const s=(Date.now()-recT0)/1000;$('#recT').textContent=dur(s);if(s>=600)stopRec(true)},250);
@@ -574,7 +593,7 @@ function renderLearn(){
   const ids=[...new Set([me(),...M.map(m=>m.from)].filter(Boolean))];
   const cards=ids.map(id=>{const st=styles[id];const n=st&&typeof st.notes==='string'?st.notes:'';
     return `<div class="card"><b>${id===me()?'איך אני כותב/ת':'איך '+esc(nameOf(id))+' כותב/ת'}</b><p>${n?esc(n):'עוד לא למדתי. עוד כמה הודעות בצ\'אט וזה יגיע.'}</p></div>`}).join('');
-  pane.innerHTML=`<h3>מה הצ'אט למד עליכם</h3><p class="fine">הצ'אט לומד מההודעות שלכם איך כל אחד מתנסח, ומשתמש בזה כשהוא מסביר. שניכם רואים את מה שכתוב פה.</p>${cards}
+  pane.innerHTML=`${notifHTML()}${installHTML()}<h3>מה הצ'אט למד עליכם</h3><p class="fine">הצ'אט לומד מההודעות שלכם איך כל אחד מתנסח, ומשתמש בזה כשהוא מסביר. שניכם רואים את מה שכתוב פה.</p>${cards}
 <div class="card"><b>שהצ'אט יפנה אליי כמו אל</b><div class="chips" style="margin-top:8px" id="addr">${[['bro','אח (אחי, סאחבק)'],['sis','אחות (אחותי שומעת)'],['auto','שתחליט לבד']].map(([k,l])=>`<button class="chip" type="button" data-a="${k}" aria-pressed="${addr===k}">${l}</button>`).join('')}</div></div>
 <div class="card"><b>מה הצ'אט זוכר עליי</b><p class="fine">פה נשמרים אנשים ופרטים שסיפרת, כדי שבפעם הבאה הוא כבר יידע. רק אתה רואה את זה. אפשר לערוך ולמחוק.</p>
 <textarea class="field" id="memT" rows="8" style="margin-top:8px;resize:vertical" placeholder="עוד לא נשמר כלום. ספר לו על אנשים בלשונית מה התכוונו?">${esc(MEM)}</textarea>
@@ -647,7 +666,9 @@ function renderTour(){const f=effAddr()!=='bro',n=esc(String(ME&&ME.name||'').tr
 ${S('💬',"הצ'אט שלנו","צ'אט פרטי רק לשניים. כותבים הודעה ושולחים עם החץ.")}
 ${S('📎','תמונות וסרטונים',`לוחצים על כפתור התמונה ליד התיבה ובוחרים מהגלריה. אפשר ללחוץ "להפוך לחד-פעמי" ואז רואים אותה רק פעמיים.`)}
 ${S('🎙️','קול',`כפתור המיקרופון: הקלטה קולית (שומעים אותך). כפתור האותיות ליד: תמלול, מדברים והוא כותב את המילים בתיבה.`)}
-${S('👆','לחיצה ארוכה על הודעה',`נפתח תפריט: העתקה, "מה התכוונו?" (ישי מסביר אותה) או מחיקה לשנינו.`)}
+${S('👆','לחיצה ארוכה על הודעה',`נפתח תפריט: תגובה להודעה, אימוג'י (❤️😂), העתקה, "מה התכוונו?" או מחיקה לשנינו.`)}
+${S('💬','השאלה של היום','בכפתור המטרה למעלה יש כל יום שאלה לשניכם. רואים את התשובה של השני רק אחרי שעונים.')}
+${S('🔔','התראות ואפליקציה','בכפתור המנורה: מפעילים התראות לטלפון ומתקינים את ישי כאפליקציה במסך הבית.')}
 ${S('🤔','מה התכוונו?',`מדביקים הודעה או צילום מסך ממישהו, וישי מסביר מה הוא רצה ומה כדאי לענות. הוא זוכר אנשים ופרטים, ואפשר גם לשאול אותו איך משתמשים באתר.`)}
 ${S('🎯','משימה יומית',`הכפתור עם המטרה למעלה. כל יום משימה קטנה ומצחיקה. נקודה אדומה = יש משימה שעוד לא עשית.`)}
 ${S('💡','מה ישי למד',`הכפתור עם המנורה: מה ישי זוכר, איך לפנות אליך, והקישור הסודי.`)}
@@ -655,13 +676,13 @@ ${S('🔴','הודעות חדשות',`טיפה אדומה עם מספר על "ה
 <div class="prow"><button class="btn" type="button" id="closeSheet">יאללה, הבנתי</button></div>`}
 function maybeTour(){if(!ME||ls.get('tamar-tour2',false))return;ls.set('tamar-tour2',true);sheetMode='tour';sheet.hidden=false;renderTour()}
 let sheetMode='';
-function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&!TS.st);if(!sheet.hidden&&sheetMode==='task')renderTaskSheet()}
+function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&(!TS.st||(DQ.day===today()&&!DQ.a[me()])));if(!sheet.hidden&&sheetMode==='task'&&!(document.activeElement&&document.activeElement.id==='dqT'))renderTaskSheet()}
 function renderTaskSheet(){if(!ME)return;const t=taskToday(),fem=effAddr()!=='bro';
   const body=TS.st==='done'?`<p class="fine" style="margin-top:12px">✅ ביצעת את המשימה של היום! מחר מחכה משימה חדשה.</p>`
    :TS.st==='skip'?`<p class="fine" style="margin-top:12px">😴 היום נחים. מחר מחכה משימה חדשה.</p>`
    :TS.st==='doing'?`<p class="fine" style="margin-top:12px">כשתשלח${fem?'י':''} הודעה בצ'אט, המשימה תסומן כבוצעה ✅</p>`
    :`<div class="prow"><button class="btn" type="button" id="tGo">יאללה, בוא נעשה את המשימה</button><button class="btn ghost" type="button" id="tNo">${fem?'אני גמורה מהעייפות, אין לי כוח':'אני גמור מהעייפות, אין לי כוח'}</button></div>`;
-  pane.innerHTML=`<h3>🎯 המשימה של היום</h3><p class="fine">היי ${esc(ME.name||'')}! כל יום משימה חדשה.</p><div class="card taskcard"><p>${esc(t.text)}</p></div>${body}<div class="prow"><button class="btn ghost" type="button" id="closeSheet">סגירה</button></div>`}
+  pane.innerHTML=`<h3>🎯 המשימה של היום</h3><p class="fine">היי ${esc(ME.name||'')}! כל יום משימה חדשה.</p><div class="card taskcard"><p>${esc(t.text)}</p></div>${body}${dqHTML()}<div class="prow"><button class="btn ghost" type="button" id="closeSheet">סגירה</button></div>`}
 $('#taskB').onclick=()=>{sheetMode='task';sheet.hidden=false;renderTaskSheet()};
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#tGo')){const t=taskToday();TS.st='doing';ls.set('tamar-task',TS);sheet.hidden=true;if(tab!=='chat'){tab='chat';ls.set('tamar-tab',tab);syncUI();render()}renderTask();
@@ -670,10 +691,11 @@ document.addEventListener('click',ev=>{
 function taskSent(){if(TS.st==='doing'){TS.st='done';ls.set('tamar-task',TS);renderTask();say('משימה הושלמה! ✅ כל הכבוד')}}
 let SEEN=ls.get('tamar-seen',null);if(typeof SEEN!=='number'){SEEN=Date.now();ls.set('tamar-seen',SEEN)}
 function updUnread(){if(!ME)return;
-  if(tab==='chat'&&!document.hidden&&M.length){const last=Math.max(...M.map(m=>Number(m.at)||0));if(last>SEEN){SEEN=last;ls.set('tamar-seen',SEEN)}}
+  if(tab==='chat'&&!document.hidden&&M.length){const last=Math.max(...M.map(m=>Number(m.at)||0));if(last>SEEN){SEEN=last;ls.set('tamar-seen',SEEN)}
+    const mp=people[me()];if(fs&&ME&&(!mp||!(+mp.seen>=SEEN))){if(mp)mp.seen=SEEN;updateDoc(doc(fs,'rooms',R(),'people',me()),{seen:SEEN}).catch(()=>{})}}
   const n=M.filter(m=>m.from!==me()&&(Number(m.at)||0)>SEEN).length,b=$('#unread');
   if(b){b.hidden=!n;b.textContent=n>99?'99+':String(n)}document.title=n?`(${n}) ישי`:'ישי'}
-document.addEventListener('visibilitychange',()=>updUnread());
+document.addEventListener('visibilitychange',()=>{updUnread();if(!document.hidden)dqListen()});
 function syncUI(){
   renderTask();updUnread();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
@@ -686,12 +708,60 @@ function render(){
   tab==='chat'?renderChat():renderAsk();
   if(atBottom||stickNext){chat.scrollTop=chat.scrollHeight;stickNext=false}
 }
+let replyTo=null,typT=0,typAt=0,typOld=0,swReg=null,knownIds=null,ntLast=0,instEv=null;
+const EMO=['❤️','😂','😮','😢','👍'];
+const snipOf=m=>m.text?m.text.slice(0,80):m.vid?'🎬 סרטון':m.img?'📷 תמונה':m.audio?'🎙️ הודעה קולית':'';
+const reOf=m=>{const r={...(m.re&&typeof m.re==='object'?m.re:{})};for(const k in m)if(k.startsWith('re.'))r[k.slice(3)]=m[k];return r};
+const reactsHTML=m=>{const v=Object.values(reOf(m)).filter(x=>typeof x==='string'&&x);return v.length?`<div class="reacts">${esc(v.join(' '))}</div>`:''};
+function showRep(){const b=$('#repbar');if(!b)return;if(!replyTo){b.hidden=true;b.innerHTML='';return}b.hidden=false;
+  b.innerHTML=`<span>↩️ תגובה ל<b>${esc(replyTo.from===me()?'עצמי':nameOf(replyTo.from))}</b>: ${esc(snipOf(replyTo))}</span><button type="button" id="repX" aria-label="ביטול התגובה">×</button>`}
+function typingPing(on){if(!fs||!ME)return;const n=Date.now();if(on&&n-typT<3000)return;if(!on&&!typT)return;typT=on?n:0;updateDoc(doc(fs,'rooms',R(),'people',me()),{typing:on?n:0}).catch(()=>{})}
+const okTopic=t=>typeof t==='string'&&/^[\w-]{10,64}$/.test(t);
+function ntPost(topic,message){if(!okTopic(topic))return Promise.resolve();return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title:'ישי',message,click:location.origin+location.pathname,tags:['speech_balloon']})}).catch(()=>{})}
+function pushPartner(){const p=people[partnerId()],n=Date.now();if(!p||!okTopic(p.nt)||n-ntLast<15000)return;ntLast=n;ntPost(p.nt,`הודעה חדשה מ${String(ME&&ME.name||'').trim()} 💬`)}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderLearn()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function notifyNew(){const ids=new Set(M.map(m=>m.id));
+  if(knownIds){const nw=M.filter(m=>!knownIds.has(m.id)&&m.from!==me());if(nw.length)typAt=0;
+    if(nw.length&&document.hidden&&window.Notification&&Notification.permission==='granted'){const n=nameOf(nw[nw.length-1].from),body=nw.length>1?`${nw.length} הודעות חדשות מ${n}`:`הודעה חדשה מ${n} 💬`;
+      try{if(swReg)swReg.showNotification('ישי',{body,tag:'msg',renotify:true});else new Notification('ישי',{body})}catch(e){}}}
+  knownIds=ids}
+function notifHTML(){const nt=(people[me()]||{}).nt,perm=window.Notification?Notification.permission:'x';
+  return `<div class="card"><b>🔔 התראות לטלפון</b>
+<p>${perm==='granted'?'✅ התראות כשהאתר פתוח ברקע פועלות.':perm==='x'?'בדפדפן הזה אין התראות רגילות, אבל אפשר את ההתראות שלמטה.':perm==='denied'?'ההתראות חסומות בהגדרות הדפדפן לאתר הזה.':'התראה כשהאתר פתוח ברקע:'}</p>${perm==='default'?'<div class="prow"><button class="btn" type="button" id="nOn">להפעיל התראות</button></div>':''}
+<p style="margin-top:10px"><b>גם כשהאתר סגור לגמרי</b> (חינם, דרך אפליקציה קטנה בשם ntfy):</p>${okTopic(nt)?`<ol class="fine" style="padding-inline-start:18px;line-height:1.7"><li>מתקינים את ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">לאנדרואיד</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">לאייפון</a></li><li>פותחים אותה, לוחצים על <b>+</b> ומדביקים את השם הזה: <b dir="ltr" style="user-select:all">${esc(nt)}</b> <button class="tb" type="button" id="ntCp"><span>העתקה</span></button></li><li>שומרים. מעכשיו כל הודעה חדשה תקפוץ לך בטלפון 🎉</li></ol><div class="prow"><button class="btn ghost" type="button" id="ntTest">שליחת התראת בדיקה</button></div>`:'<div class="prow"><button class="btn" type="button" id="ntOn">להפעיל התראות כשהאתר סגור</button></div>'}</div>`}
+function installHTML(){if(standalone())return '';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="card"><b>📲 להתקין כאפליקציה</b><p>${instEv?'אייקון במסך הבית שנפתח במסך מלא, כמו אפליקציה רגילה.':ios?'בספארי: לוחצים על כפתור השיתוף (הריבוע עם החץ למעלה) ואז "הוספה למסך הבית".':'בתפריט של הדפדפן (שלוש הנקודות ⋮) לוחצים "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>${instEv?'<div class="prow"><button class="btn" type="button" id="instB">להתקין</button></div>':''}</div>`}
+const DQS=["אם היינו יכולים לטוס עכשיו לכל מקום בעולם, לאן?", "מה הדבר הכי טוב שקרה לך השבוע?", "איזה מאכל היית אוכל/ת כל יום עד סוף החיים?", "מה השיר שהכי מתאים למצב רוח שלך היום?", "איזה כוח-על היית בוחר/ת ולמה?", "מה הזיכרון הכי מצחיק שלך מהילדות?", "אם היית חיה, איזו חיה היית?", "מה הדבר שהכי מעצבן אותך בעולם?", "מה היית עושה עם מיליון שקל מחר בבוקר?", "איזה סרט או סדרה אתה/את יכול/ה לראות שוב ושוב?", "מה הדבר הראשון שאת/ה עושה כשאת/ה קם/ה?", "מה החלום הכי מוזר שזכור לך?", "מה התכונה שהכי אהובה עליך בעצמך?", "אם היית יכול/ה לחיות בתקופה אחרת, איזו?", "מה היית רוצה ללמוד לעשות השנה?", "מה הפחד הכי מטופש שלך?", "מה הכי חסר לך כרגע?", "מה הדבר הכי ספונטני שעשית?", "איזה ריח מזכיר לך את הבית?", "מה המשפט שאת/ה הכי אומר/ת?", "אם היית ממציא/ה חג חדש, מה חוגגים בו?", "מה האימוג'י שהכי מתאר אותך היום?", "מה היה עושה לך את היום יותר טוב עכשיו?", "מי הדמות המצוירת שהכי דומה לך?", "מה היית אומר/ת לעצמך בגיל 10?", "מה הקינוח הכי טוב בעולם?", "קפה, תה או שוקו? ולמה?", "מה הדבר הכי מביך שקרה לך לאחרונה?", "איזה כישרון סודי יש לך?", "מה המקום שהכי נעים לך להיות בו?", "אם היית יכול/ה לדבר עם בעל חיים אחד, עם מי?", "מה הדבר שהכי גורם לך לצחוק?", "מה היית קונה עכשיו בלי לחשוב פעמיים?", "בוקר או לילה? למה?", "מה עשית היום שאת/ה גאה בו, אפילו קטן?", "מה המתנה הכי טובה שקיבלת?", "אם היית מקבל/ת יום חופש מחר, מה היית עושה?", "מה הדבר שהכי מרגיע אותך?", "איזה שיר היית שר/ה בקריוקי?", "מה התחביב שהיית רוצה שיהיה לך?"];
+let DQ={day:'',a:{}},dqUnsub=null;
+const dqText=()=>{let h=7;const s=today();for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return DQS[h%DQS.length]};
+function dqListen(){if(!fs||!ME)return;const d=today();if(DQ.day===d&&dqUnsub)return;try{dqUnsub&&dqUnsub()}catch(e){}DQ={day:d,a:{}};
+  dqUnsub=onSnapshot(doc(fs,'rooms',R(),'daily',d.replace(/\W/g,'_')),s=>{const v=s&&s.exists&&s.exists()?s.data():{};DQ.a=v&&v.a&&typeof v.a==='object'?v.a:{};renderTask()},()=>{})}
+function dqHTML(){const mine=DQ.a[me()],pid=partnerId(),his=pid&&DQ.a[pid],pn=pid?nameOf(pid):'',pf=/^תמר/.test(pn),f=effAddr()!=='bro';
+  let h=`<div class="card dq"><b>💬 השאלה של היום (לשניכם)</b><p style="font-size:18px;margin-top:6px">${esc(dqText())}</p>`;
+  if(typeof mine!=='string'||!mine)h+=`<p class="fine">${his?`${esc(pn)} ${pf?'כבר ענתה':'כבר ענה'}! ${f?'תעני':'תענה'} כדי לראות 👀`:`התשובה של השני תיחשף רק אחרי ש${f?'תעני':'תענה'}.`}</p><textarea class="field" id="dqT" maxlength="500" placeholder="התשובה שלי…"></textarea><div class="prow"><button class="btn" type="button" id="dqGo">לשלוח תשובה</button></div>`;
+  else h+=`<p style="margin-top:6px"><b>אני:</b> ${esc(mine)}</p><p><b>${esc(pn||'השני')}:</b> ${typeof his==='string'&&his?esc(his):`<span class="fine">${pf?'עוד לא ענתה':'עוד לא ענה'}… ⏳</span>`}</p>`;
+  return h+'</div>'}
+document.addEventListener('click',ev=>{const t=ev.target;
+  if(t.closest('#repX')){replyTo=null;showRep();return}
+  if(t.closest('#nOn')&&window.Notification){Notification.requestPermission().then(()=>renderLearn());return}
+  if(t.closest('#ntOn')){const nt='yishai-'+rid(15).replace(/[^\w-]/g,'');updateDoc(doc(fs,'rooms',R(),'people',me()),{nt}).then(()=>{(people[me()]=people[me()]||{}).nt=nt;renderLearn()}).catch(e=>say(fsErr(e)));return}
+  if(t.closest('#ntCp')){copyText((people[me()]||{}).nt||'',t.closest('#ntCp'));return}
+  if(t.closest('#ntTest')){ntPost((people[me()]||{}).nt,'בדיקה ✅ ההתראות עובדות!').then(()=>say('נשלחה התראת בדיקה. אם היא לא הגיעה, בדקו שהדבקתם את השם נכון ב-ntfy.'));return}
+  if(t.closest('#instB')&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;renderLearn()});return}
+  if(t.closest('#dqGo')){const v=($('#dqT')&&$('#dqT').value||'').trim();if(!v)return;DQ.a={...DQ.a,[me()]:v};renderTaskSheet();renderTask();
+    setDoc(doc(fs,'rooms',R(),'daily',today().replace(/\W/g,'_')),{a:{[me()]:v}},{merge:true}).catch(e=>say(fsErr(e)));return}});
+let lastMine='';
+function rcptHTML(m){const p=people[partnerId()],seen=p&&+p.seen||0;
+  if(m.pend)return Date.now()-(+m.at||0)>15000?'<span class="rcpt bad">לא נשלחה עדיין · בדקו חיבור ⚠️</span>':'<span class="rcpt">שולח… ⏳</span>';
+  return seen>=(+m.at||0)?'<span class="rcpt rd">נקראה ✓✓</span>':'<span class="rcpt">נשלחה ✓</span>'}
 const whoList=()=>/^תמר/.test(String(ME&&ME.name||'').trim())?['ישי',...WHO.map(w=>w==='אמא/אבא'?'אבא':w)]:WHO;
 const drawChips=()=>{chips.innerHTML=whoList().map(w=>`<button class="chip" type="button" aria-pressed="${A.who===w}">${esc(w)}</button>`).join('')};
 chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const w=b.textContent;A.who=A.who===w?'':w;drawChips();saveA()};
 sit.value=A.sit;sit.oninput=()=>{A.sit=sit.value;saveA()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;
-  if(rec)stopRec(false);pending=null;once=false;tab=b.dataset.tab;ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render()};
+  if(rec)stopRec(false);pending=null;once=false;replyTo=null;showRep();tab=b.dataset.tab;ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render()};
 
 const textOf=k=>{if(k[0]==='a'){const m=A.msgs[+k.slice(1)];return m?m.text||'':''}const e=EXP[k.slice(1)];return e?e.text||'':''};
 const markSpk=()=>document.querySelectorAll('.spk').forEach(b=>{const on=b.dataset.k===spk;b.classList.toggle('on',on);b.querySelector('span').textContent=on?'עצירה':'תקריאי לי'});
@@ -708,7 +778,10 @@ function copyText(t,b){const sp=b.querySelector('span')||b;const old=sp.textCont
 log.onclick=e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-ex]')){const ex=EX[+b.dataset.ex];A.who=ex.who;drawChips();saveA();ta.value=ex.t;grow();sendAsk();return}
+  if(b=t.closest('[data-re]')){const id=b.dataset.id,e=b.dataset.re,m=M.find(x=>x.id===id);if(m){const cur=reOf(m)[me()];updateDoc(doc(fs,'rooms',R(),'msgs',id),{['re.'+me()]:cur===e?'':e}).catch(()=>{})}selMsg='';delSure='';render();return}
+  if(b=t.closest('[data-goto]')){const el=log.querySelector(`[data-mid="${CSS.escape(b.dataset.goto)}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}else say('ההודעה המקורית כבר לא בצ\'אט.');return}
   if(b=t.closest('[data-act]')){const id=b.dataset.id,a=b.dataset.act,m=M.find(x=>x.id===id);if(!m)return;
+    if(a==='rep'){replyTo=m;selMsg='';delSure='';render();showRep();ta.focus();return}
     if(a==='copy'){copyText(m.text||'',b);return}
     if(a==='del'){if(delSure!==id){delSure=id;render();return}delMsg(id);return}
     if(a==='ask'){forwardAsk(id);return}}
@@ -728,7 +801,7 @@ log.onclick=e=>{
 const SEND_IC=sendB.innerHTML,STOP_IC='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 function setStop(on){sendB.innerHTML=on?STOP_IC:SEND_IC;sendB.setAttribute('aria-label',on?'עצירה':'שליחה');sendB.classList.toggle('stop',on);sendB.disabled=false}
 sendB.onclick=()=>{if(ctrl){ctrl.abort();return}if(busy)return;tab==='chat'?sendChat():sendAsk()};
-ta.oninput=grow;
+ta.oninput=()=>{grow();if(tab==='chat')typingPing(!!ta.value.trim())};
 ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();sendB.onclick()}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rcg=null,dictBase='';
 function dictate(){
@@ -771,10 +844,28 @@ async function toDataURL(f,cap=650000){let i;try{i=await loadImg(f)}catch(e){thr
   for(let n=0;n<8;n++){out=draw(i,max).toDataURL('image/jpeg',q);if(out.length<cap)break;max*=.82;q=Math.max(.45,q-.07)}
   if(out.length>cap*1.1)throw {code:'too_big'};return out}
 attB.onclick=()=>file.click();
-const isVid=f=>!!f&&/^video\//.test(f.type||'');
+const isVid=f=>!!f&&(/^video\//.test(f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||''));
+async function shrinkVideo(f,onP){
+  const url=URL.createObjectURL(f),v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
+  try{await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej({code:'vid_dec'});setTimeout(()=>rej({code:'vid_dec'}),15000)});
+  const full=v.duration||0,dur=Math.min(full,30);if(!(dur>0)||!v.videoWidth)throw {code:'vid_dec'};
+  const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),w=Math.max(2,Math.round(v.videoWidth*sc/2)*2),h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');if(!cv.captureStream||!window.MediaRecorder)throw {code:'vid_dec'};
+  const vs=cv.captureStream(30),tracks=[...vs.getVideoTracks()];let ac=null;
+  try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);tracks.push(...dst.stream.getAudioTracks());ac.resume&&ac.resume()}catch(e){ac=null;v.muted=true}
+  const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const rec=new MediaRecorder(new MediaStream(tracks),{...(mt?{mimeType:mt}:{}),videoBitsPerSecond:1000000,audioBitsPerSecond:64000});
+  const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>{rec.onstop=r});
+  let stop=false;const draw=()=>{if(stop)return;try{cx.drawImage(v,0,0,w,h)}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else setTimeout(draw,33)};
+  try{await v.play()}catch(e){v.muted=true;await v.play()}
+  rec.start(1000);draw();const t0=Date.now();
+  await new Promise(r=>{const t=setInterval(()=>{onP&&onP(Math.min(v.currentTime,dur),dur);if(v.currentTime>=dur||v.ended||Date.now()-t0>dur*2000+15000){clearInterval(t);r()}},200)});
+  stop=true;v.pause();rec.stop();await done;vs.getTracks().forEach(t=>t.stop());try{ac&&ac.close()}catch(e){}
+  const out=new Blob(ch,{type:(rec.mimeType||mt||'video/webm').split(';')[0]});if(out.size<2000)throw {code:'vid_dec'};return {blob:out,cut:full>31}}
+  finally{URL.revokeObjectURL(url)}}
 file.onchange=()=>{const f=file.files&&file.files[0];file.value='';if(!f)return;
   if(isVid(f)&&tab!=='chat'){say('פה אפשר לצרף רק צילום מסך. סרטונים שולחים בצ\'אט שלכם.');return}
-  if(isVid(f)&&f.size>MAXV){say('הסרטון גדול מדי. אפשר עד 25MB, בערך דקה של וידאו.');return}
+  if(isVid(f)&&f.size>300*1024*1024){say('הסרטון ענק מדי. אפשר לשלוח סרטון של עד חצי דקה.');return}
   pending=f;once=false;showAtt();ta.focus()};
 function showAtt(){
   if(!pending){att.hidden=true;att.innerHTML='';return}
@@ -833,14 +924,15 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({co
 let started=false;
 function startApp(){
   if(started)return;started=true;
-  drawChips();syncUI();render();maybeTour();
+  drawChips();syncUI();render();maybeTour();dqListen();
   const timer=setTimeout(()=>{if(!loaded){loadNote='לא מצליחה להגיע לצ\'אט כרגע. בדקו את החיבור.';render()}},10000);
-  onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(200)),snap=>{
+  onSnapshot(query(collection(fs,'rooms',R(),'msgs'),orderBy('at','desc'),limit(200)),{includeMetadataChanges:true},snap=>{
     clearTimeout(timer);loaded=true;loadNote='';
-    M=snap.docs.map(d=>{const v=d.data()||{};return {...v,id:d.id}}).filter(m=>typeof m.from==='string').reverse();
-    if(tab==='chat')render();updUnread();cleanup();learnSoon();
+    M=snap.docs.map(d=>{const v=d.data()||{};return {...v,id:d.id,pend:!!(d.metadata&&d.metadata.hasPendingWrites)}}).filter(m=>typeof m.from==='string').reverse();
+    notifyNew();if(tab==='chat')render();updUnread();cleanup();learnSoon();
   },err=>{clearTimeout(timer);loaded=true;loadNote=fsErr(err);if(tab==='chat')render()});
-  onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;if(tab==='chat')render();renderLearn()},()=>{});
+  onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;
+    const pt=+((p[partnerId()]||{}).typing)||0;if(pt!==typOld){typOld=pt;typAt=pt?Date.now():0}if(tab==='chat')render();renderLearn()},()=>{});
   onSnapshot(memRef(),s=>{const t=s.exists()&&s.data().t;MEM=typeof t==='string'?t:'';renderLearn()},()=>{});
   onSnapshot(doc(fs,'rooms',R(),'meta','styles'),s=>{const b=s.exists()&&s.data().byId;styles=b&&typeof b==='object'?b:{};renderLearn()},()=>{});
 }

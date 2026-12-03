@@ -34,6 +34,10 @@ h1{font:400 26px/1.05 "Varela Round",Heebo,sans-serif;margin:0}
 .hb{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(255,243,226,.35);background:transparent;color:#fff3e2;display:grid;place-items:center}
 .hb svg{width:20px;height:20px}
 #taskB{margin-inline-start:auto;position:relative}
+#fireB{margin-inline-start:auto;color:#fff;font:700 18px/1 Heebo,sans-serif;white-space:nowrap;padding-inline:2px}
+#fireB:not([hidden])+#taskB{margin-inline-start:8px}
+@media (max-width:400px){.row .ib{width:42px;height:42px}.row{gap:6px}}
+#brainB{font-size:21px;line-height:1}
 #taskB .dot{position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:#ff5a3c;border:2px solid var(--date)}
 .taskcard p{font:400 20px/1.4 "Varela Round",Heebo,sans-serif;margin:6px 0 0;white-space:normal}
 .tabs{display:flex;gap:6px;padding-bottom:10px}
@@ -206,6 +210,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <div class="bar">
 <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#boy"/></svg>
 <h1>ישי</h1>
+<span id="fireB" hidden aria-label="רצף ימים"></span>
 <button class="hb" id="taskB" type="button" aria-label="המשימה היומית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><i class="dot" hidden></i></button>
 <button class="hb" id="learnB" type="button" aria-label="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
 <button class="hb" id="new" type="button" aria-label="שיחה חדשה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -229,9 +234,11 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 <div class="att" id="att" hidden></div>
 <div class="repbar" id="repbar" hidden></div>
 <div class="stray" id="stray" hidden></div>
+<div class="stray" id="qmenu" hidden><button class="btn ghost sg" type="button" data-q="sum">🧠 ישי, תסכם לי את השיחה האחרונה</button><button class="btn ghost sg" type="button" data-q="last10">🤔 מה התכוונו ב-10 ההודעות האחרונות?</button><button class="btn ghost sg" type="button" data-q="own">✍️ שאלה משלי על הצ'אט</button></div>
 <div class="recbar" id="recbar" hidden><span class="recdot"></span><span id="recT">0:00</span><button class="btn ghost" type="button" id="recX">ביטול</button><button class="btn" type="button" id="recS">שליחה</button></div>
 <div class="row" id="row">
 <button class="ib" id="attB" type="button" aria-label="צירוף תמונה או סרטון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+<button class="ib" id="brainB" type="button" aria-label="לשאול את ישי על הצ'אט">🧠</button>
 <textarea id="ta" rows="1" aria-label="ההודעה"></textarea>
 <button class="ib" id="dic" type="button" aria-label="תמלול: מדברים והוא כותב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l4-11 4 11M4.5 14h5"/><path d="M14 8h7M14 12h7M14 16h5"/></svg></button>
 <button class="ib" id="mic" type="button" aria-label="הקלטה קולית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -388,7 +395,7 @@ return `השם שלך הוא ישי, והאפליקציה נקראת ישי. א�
 ${ADDR[effAddr()]}
 מי זה מי: ${String(ME&&ME.name||'').trim()?`המשתמש שמדבר איתך עכשיו הוא ${String(ME.name).trim()}. `:''}תמר היא בת: כשמדברים עליה או אליה, תמיד לשון נקבה ("היא כתבה", "היא התכוונה"). ישי (המשתמש, לא אתה הבוט) הוא בן: עליו ואליו תמיד לשון זכר ("הוא כתב", "הוא התכוון"). על כל אדם אחר, תבין את המגדר לפי השם, לפי איך שהמשתמש מדבר עליו ("היא אמרה לי", "הוא שלח") ולפי מה ששמור בזיכרון. אם באמת לא ברור, תשאל בקצרה או תנסח בלי מגדר. אף פעם לא לכתוב "כתב/ה" או "החבר/ה".
 חשוב מאוד: תפנה אל המשתמש תמיד במין הנכון. אל תפנה לבחורה בלשון זכר ואל תפנה לבחור בלשון נקבה.
-אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. כפתור המיקרופון = הקלטה קולית, כפתור האותיות לידו = תמלול (מדברים והוא כותב בתיבה). לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: תגובה להודעה (ציטוט), הצמדה למעלה, שמירת תמונה כסטיקר, אימוג'י, העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית ו"השאלה של היום" (שאלה לשניהם, רואים את התשובה של השני רק אחרי שעונים), כפתור המנורה גם מפעיל התראות לטלפון ומתקין את האתר כאפליקציה, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו. בתמונה שמצרפים אפשר לבחור "להפוך לסטיקר", וכפתור התמונה פותח את מגירת הסטיקרים. על כל יום ברצף שעושים את המשימה היומית מקבלים 🔥. אפשר לבקש ממך לסכם את היום או השבוע בצ'אט.
+אם שואלים אותך איך משתמשים באתר, תסביר לפי זה: בלשונית "הצ'אט שלנו" יש צ'אט פרטי לשניים. כפתור התמונה ליד התיבה שולח תמונות וסרטונים מהגלריה, ואפשר לסמן "להפוך לחד-פעמי" כדי שיראו רק פעמיים. כפתור המיקרופון = הקלטה קולית, כפתור האותיות לידו = תמלול (מדברים והוא כותב בתיבה). לחיצה ארוכה על הודעה (או לחיצה במחשב) פותחת תפריט: תגובה להודעה (ציטוט), הצמדה למעלה, שמירת תמונה כסטיקר, אימוג'י, העתקה, "מה התכוונו?" שמעביר אותה אליך להסבר, ומחיקה לשנינו. בלשונית "מה התכוונו?" מדביקים הודעה או צילום מסך ואתה מסביר. למעלה: כפתור המטרה = משימה יומית ו"השאלה של היום" (שאלה לשניהם, רואים את התשובה של השני רק אחרי שעונים), כפתור המנורה גם מפעיל התראות לטלפון ומתקין את האתר כאפליקציה, כפתור המנורה = מה למדת עליהם, הזיכרון והקישור הסודי, כפתור הפלוס = שיחה חדשה איתך. טיפה אדומה עם מספר על "הצ'אט שלנו" = הודעות שלא נקראו. בתמונה שמצרפים אפשר לבחור "להפוך לסטיקר", וכפתור התמונה פותח את מגירת הסטיקרים. על כל יום ברצף שעושים את המשימה היומית מקבלים 🔥. אפשר לבקש ממך לסכם את היום או השבוע בצ'אט, ובכפתור המוח 🧠 ליד כפתור התמונה בצ'אט אפשר לבקש ממך לסכם את השיחה האחרונה או להסביר את 10 ההודעות האחרונות. הרצף 🔥 מופיע למעלה ליד כפתור המטרה.
 שפה פשוטה וברורה: משפטים קצרים, מילים יומיומיות, בלי מילים מסובכות ובלי מונחים של פסיכולוגים. דברי כמו חברה שמסבירה בגובה העיניים, אף פעם לא כמו לילדים.
 זה תמיד ניחוש של חברה. אם יש כמה פירושים, תגידי "אולי" ותני עד שתי אפשרויות. לא ממציאים פרטים. אם חסר משהו חשוב, שאלה אחת קצרה בסוף.
 אם נשמע שמישהו בסכנה, מאיים או פוגע, הצחוקים בצד: אמרי בפשטות שזה לא בסדר ושכדאי לספר לאדם קרוב או לאיש מקצוע.${my?`
@@ -469,6 +476,7 @@ log.addEventListener('contextmenu',ev=>{const b=ev.target.closest('[data-mid]');
 async function forwardAsk(id){const m=M.find(x=>x.id===id);if(!m||busy)return;selMsg='';delSure='';
   ls.set('tamar-intro',true);if(A.intro){A.intro=false;if(A.msgs.length===1&&A.msgs[0].role==='assistant')A.msgs=[];saveA()}
   const mine=isMe(m.from),who=mine?'':(nameOf(m.from)==='החבר/ה'?(/^ישי/.test(ME&&ME.name||'')?'תמר':'ישי'):nameOf(m.from)),wf=/^תמר/.test(who);
+  {const ix=M.findIndex(x=>x.id===id);XTRA=`ההקשר (לא לצטט סתם): אלה עד 50 ההודעות בצ'אט שלנו עד ההודעה הזאת, כולל אותה, מהישן לחדש. תקרא אותן לפני שאתה מסביר כדי להבין מה קרה לפני:\n${ctxLines(ix-49,ix+1)}`}
   tab='ask';ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render();
   let voice;if(m.audio){try{const d=await getBlob(m.audio);voice={blob:await (await fetch(d)).blob(),dur:m.dur||0}}catch(e){}}
   if(m.img&&!m.once){try{const d=imgCache.get(m.img)||await getBlob(m.img);if(d){pending=await (await fetch(d)).blob();showAtt()}}catch(e){}}
@@ -479,7 +487,8 @@ const nm1=n=>String(n||'').trim().split(/\s+/)[0];
 const isMe=id=>!!id&&(id===me()||(!!nm1(ME&&ME.name)&&!!people[id]&&nm1(people[id].name)===nm1(ME&&ME.name)));
 const others=()=>Object.keys(people).filter(i=>!isMe(i));
 const partnerId=()=>{const m=[...M].reverse().find(x=>!isMe(x.from));if(m)return m.from;return others()[0]||''};
-let SUMN=0;
+let SUMN=0,XTRA='';
+function ctxLines(a,b){return M.slice(Math.max(0,a),b).map(x=>`${isMe(x.from)?'אני':nameOf(x.from)} (${fmt(x.at)}): ${(x.text||'').slice(0,300)}${x.img?(x.stk?' [סטיקר]':' [תמונה]'):''}${x.vid?' [סרטון]':''}${x.audio?' [הודעה קולית]':''}`).join('\n')}
 function chatCtx(){if(!M.length)return '';const pn=nameOf(partnerId()),SN=SUMN;SUMN=0;
   const L=M.slice(-(SN||80)).map(x=>`${isMe(x.from)?'המשתמש':nameOf(x.from)} (${fmt(x.at)}): ${(x.text||'').slice(0,500)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.vid?' [סרטון]':''}${x.audio?' [הודעה קולית]':''}`).join('\n');
   return `\n\nהצ'אט הפרטי של המשתמש עם ${pn} באפליקציה (מהישן לחדש). יש לך גישה אליו תמיד. תשתמשי בו כדי להבין את ההקשר ואת מה שקורה ביניהם, אבל אל תצטטי ממנו סתם:\n${L}${SN?`\n\nעכשיו ביקשו ממך סיכום של הצ'אט. היום התאריך ${new Date().getDate()}.${new Date().getMonth()+1}. הודעות של היום מסומנות רק בשעה, הודעות מימים קודמים מסומנות בתאריך. תסכם קצר ובכיף בכמה נקודות קצרות: על מה דיברו, דברים חשובים (תוכניות, תאריכים, הבטחות, דברים שצריך לזכור) ומשהו מצחיק אם היה. בבקשת סיכום לא משתמשים במבנה של שלוש הפסקאות. אם לא היו הודעות בתקופה הזאת, תגיד את זה בכיף.`:''}`}
@@ -563,7 +572,7 @@ async function explainMsg(id){
   const m=M.find(x=>x.id===id);if(!m||(EXP[id]&&!EXP[id].done))return;
   const o={text:'',done:false};EXP[id]=o;render();
   const idx=M.indexOf(m),pn=nameOf(m.from);
-  const hist=M.slice(Math.max(0,idx-30),idx+1).map(x=>`${isMe(x.from)?'אני':nameOf(x.from)}: ${(x.text||'').slice(0,400)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.audio?' [הודעה קולית]':''}`).join('\n');
+  const hist=M.slice(Math.max(0,idx-50),idx+1).map(x=>`${isMe(x.from)?'אני':nameOf(x.from)}: ${(x.text||'').slice(0,400)}${x.img?(x.once?' [תמונה חד-פעמית]':' [תמונה]'):''}${x.audio?' [הודעה קולית]':''}`).join('\n');
   const st=styles[m.from]&&typeof styles[m.from].notes==='string'?styles[m.from].notes:'';
   const prompt=`איך ${pn} בדרך כלל מתנסח/ת (תשתמשי בזה כדי להבין אותו/ה): ${st||'עוד לא למדתי. תפרשי לפי השיחה.'}
 
@@ -652,7 +661,8 @@ async function sendAsk(voice){
   let aud=null;if(voice){try{say('מעבד את ההקלטה…');aud=await b64of(await toWav(voice.blob));say('')}catch(e){say('לא הצלחתי לקרוא את ההקלטה. נסו שוב או כתבו בטקסט.');return}}
   const ctx=`עם מי: ${A.who||'לא צוין'}\nהמצב: ${A.sit.trim()||'לא צוין'}`;
   const api=aud?`[${ctx}]\n${text?text+'\n':''}(שלחתי הודעה קולית. תתחילי בשורה "שמעתי:" עם תמצית קצרה של מה שנאמר בה, ואז תסבירי.)`:`[${ctx}]\n${text||'(שלחתי רק צילום מסך)'}${b64?'\n(צירפתי צילום מסך. תתחילי בשורה "קראתי:" עם מה שכתוב בו בקצרה.)':''}`;
-  A.msgs.push({role:'user',api,text:aud?'🎙️ הודעה קולית · '+dur(voice.dur)+(text?'\n'+text:''):(text||'(צילום מסך)'),who:A.who,sit:A.sit.trim(),img:img?URL.createObjectURL(img):null,b64,aud});
+  const api2=api+(XTRA?'\n\n'+XTRA:'');XTRA='';
+  A.msgs.push({role:'user',api:api2,text:aud?'🎙️ הודעה קולית · '+dur(voice.dur)+(text?'\n'+text:''):(text||'(צילום מסך)'),who:A.who,sit:A.sit.trim(),img:img?URL.createObjectURL(img):null,b64,aud});
   const bot={role:'assistant',api:'',text:'',done:false};A.msgs.push(bot);const bi=A.msgs.length-1;
   ta.value='';grow();busy=true;ctrl=new AbortController();setStop(true);stickNext=true;render();
   const inIntro=A.intro&&A.msgs.filter(m=>m.role==='user').length<=4;if(!inIntro)A.intro=false;
@@ -686,7 +696,7 @@ ${S('🎙️','קול',`כפתור המיקרופון: הקלטה קולית (ש
 ${S('👆','לחיצה ארוכה על הודעה',`נפתח תפריט: תגובה להודעה, אימוג'י (❤️😂), העתקה, "מה התכוונו?" או מחיקה לשנינו.`)}
 ${S('💬','השאלה של היום','בכפתור המטרה למעלה יש כל יום שאלה לשניכם. רואים את התשובה של השני רק אחרי שעונים.')}
 ${S('📌','הצמדה, סטיקרים ורצף','בלחיצה ארוכה על הודעה אפשר להצמיד אותה למעלה. תמונה אפשר להפוך לסטיקר ולשלוח שוב מכפתור התמונה. על כל יום ברצף שעושים את המשימה מקבלים 🔥.')}
-${S('🧠','סיכום','בלשונית "מה התכוונו?" אפשר לבקש מישי לסכם את היום או את השבוע בצ\'אט.')}
+${S('🧠','לשאול את ישי על הצ\'אט','כפתור המוח ליד התמונות: ישי מסכם את השיחה האחרונה או מסביר מה התכוונו ב-10 ההודעות האחרונות. אפשר גם לבקש סיכום של היום או השבוע.')}
 ${S('🔔','התראות ואפליקציה','בכפתור המנורה: מפעילים התראות לטלפון ומתקינים את ישי כאפליקציה במסך הבית.')}
 ${S('🤔','מה התכוונו?',`מדביקים הודעה או צילום מסך ממישהו, וישי מסביר מה הוא רצה ומה כדאי לענות. הוא זוכר אנשים ופרטים, ואפשר גם לשאול אותו איך משתמשים באתר.`)}
 ${S('🎯','משימה יומית',`הכפתור עם המטרה למעלה. כל יום משימה קטנה ומצחיקה. נקודה אדומה = יש משימה שעוד לא עשית.`)}
@@ -695,7 +705,7 @@ ${S('🔴','הודעות חדשות',`טיפה אדומה עם מספר על "ה
 <div class="prow"><button class="btn" type="button" id="closeSheet">יאללה, הבנתי</button></div>`}
 function maybeTour(){if(!ME||ls.get('tamar-tour2',false))return;ls.set('tamar-tour2',true);sheetMode='tour';sheet.hidden=false;renderTour()}
 let sheetMode='';
-function renderTask(){$('#task').hidden=true;const d=$('#taskB .dot');if(d)d.hidden=!(ME&&(!TS.st||(DQ.day===today()&&!Object.keys(DQ.a).some(i=>isMe(i)&&DQ.a[i]))));if(!sheet.hidden&&sheetMode==='task'&&!(document.activeElement&&document.activeElement.id==='dqT'))renderTaskSheet()}
+function renderTask(){$('#task').hidden=true;{const f=$('#fireB'),n=ME?myStreak(Object.keys(people).filter(isMe)):0;if(f){f.hidden=!n;f.textContent='🔥 '+n}}const d=$('#taskB .dot');if(d)d.hidden=!(ME&&(!TS.st||(DQ.day===today()&&!Object.keys(DQ.a).some(i=>isMe(i)&&DQ.a[i]))));if(!sheet.hidden&&sheetMode==='task'&&!(document.activeElement&&document.activeElement.id==='dqT'))renderTaskSheet()}
 function renderTaskSheet(){if(!ME)return;const t=taskToday(),fem=effAddr()!=='bro';
   const body=TS.st==='done'?`<p class="fine" style="margin-top:12px">✅ ביצעת את המשימה של היום! מחר מחכה משימה חדשה.</p>`
    :TS.st==='skip'?`<p class="fine" style="margin-top:12px">😴 היום נחים. מחר מחכה משימה חדשה.</p>`
@@ -717,7 +727,7 @@ function updUnread(){if(!ME)return;
   if(b){b.hidden=!n;b.textContent=n>99?'99+':String(n)}document.title=n?`(${n}) ישי`:'ישי'}
 document.addEventListener('visibilitychange',()=>{updUnread();if(!document.hidden)dqListen()});
 function syncUI(){
-  renderTask();updUnread();showPin();$('#stray').hidden=true;
+  renderTask();updUnread();showPin();$('#stray').hidden=true;$('#qmenu').hidden=true;$('#brainB').hidden=tab!=='chat';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   $('#ctx').hidden=tab!=='ask';$('#new').hidden=tab!=='ask';mic.hidden=false;
   ta.placeholder=tab==='chat'?'כתבו הודעה…':'הדביקו את ההודעה או ספרו מה קרה…';
@@ -747,6 +757,15 @@ $('#stray').onclick=e=>{const t=e.target;let b;
 function myStreak(ids){let best=0;const d=today(),y=dayStr(new Date(Date.now()-864e5));for(const i of ids){const s=(people[i]||{}).streak;if(s&&(s.last===d||s.last===y))best=Math.max(best,+s.n||0)}return best}
 function bumpStreak(){if(!fs||!ME)return;const d=today(),y=dayStr(new Date(Date.now()-864e5));let cur={n:0,last:''};for(const i of Object.keys(people).filter(isMe)){const s=(people[i]||{}).streak;if(s&&(+s.n||0)>cur.n&&(s.last===d||s.last===y))cur=s}
   if(cur.last===d)return;const n=cur.last===y?(+cur.n||0)+1:1;(people[me()]=people[me()]||{}).streak={n,last:d};updateDoc(doc(fs,'rooms',R(),'people',me()),{streak:{n,last:d}}).catch(()=>{})}
+function qAsk(k){$('#qmenu').hidden=true;if(busy)return;ls.set('tamar-intro',true);if(A.intro){A.intro=false;if(A.msgs.length===1&&A.msgs[0].role==='assistant')A.msgs=[];saveA()}
+  tab='ask';ls.set('tamar-tab',tab);say('');syncUI();stickNext=true;render();
+  if(k==='own'){ta.value='';grow();ta.placeholder='מה בא לך לשאול את ישי על הצ\'אט שלכם?';ta.focus();return}
+  const pid=partnerId(),pn=pid?nameOf(pid):'',pf=/^תמר/.test(pn),L=M.length;
+  if(k==='sum'){ta.value='ישי, תסכם לי את השיחה האחרונה שלנו בצ\'אט';SUMN=60;XTRA='(תסכם רק את השיחה האחרונה, כלומר את הרצף האחרון של ההודעות מהזמן האחרון, לא את כל ההיסטוריה.)'}
+  else{ta.value=`מה ${pn||'הצד השני'} ${pf?'התכוונה':'התכוון'} ב-10 ההודעות האחרונות בצ'אט שלנו?`;XTRA=`10 ההודעות האחרונות (עליהן השאלה):\n${ctxLines(L-10,L)}\n\nולהקשר, ההודעות שלפניהן:\n${ctxLines(L-50,L-10)}`}
+  grow();sendAsk()}
+$('#brainB').onclick=()=>{const q=$('#qmenu');$('#stray').hidden=true;q.hidden=!q.hidden};
+$('#qmenu').onclick=e=>{const b=e.target.closest('[data-q]');if(b)qAsk(b.dataset.q)};
 let replyTo=null,typT=0,typAt=0,typOld=0,swReg=null,knownIds=null,ntLast=0,instEv=null;
 const EMO=['❤️','😂','😮','😢','👍'];
 const snipOf=m=>m.text?m.text.slice(0,80):m.vid?'🎬 סרטון':m.img?'📷 תמונה':m.audio?'🎙️ הודעה קולית':'';
@@ -885,7 +904,7 @@ function draw(i,max){const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height
 async function toDataURL(f,cap=650000){let i;try{i=await loadImg(f)}catch(e){throw {code:'img_dec'}}let max=1400,q=.82,out='';
   for(let n=0;n<8;n++){out=draw(i,max).toDataURL('image/jpeg',q);if(out.length<cap)break;max*=.82;q=Math.max(.45,q-.07)}
   if(out.length>cap*1.1)throw {code:'too_big'};return out}
-attB.onclick=()=>{if(tab==='chat'&&STK.length){const t=$('#stray');if(!t.hidden){t.hidden=true;return}renderTray();t.hidden=false}else file.click()};
+attB.onclick=()=>{$('#qmenu').hidden=true;if(tab==='chat'&&STK.length){const t=$('#stray');if(!t.hidden){t.hidden=true;return}renderTray();t.hidden=false}else file.click()};
 const isVid=f=>!!f&&(/^video\//.test(f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||''));
 async function shrinkVideo(f,onP){
   const url=URL.createObjectURL(f),v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
@@ -975,7 +994,7 @@ function startApp(){
     notifyNew();if(tab==='chat')render();updUnread();cleanup();learnSoon();
   },err=>{clearTimeout(timer);loaded=true;loadNote=fsErr(err);if(tab==='chat')render()});
   onSnapshot(collection(fs,'rooms',R(),'people'),s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});people=p;
-    const pt=Math.max(0,...others().map(i=>+((p[i]||{}).typing)||0));if(pt!==typOld){typOld=pt;typAt=pt?Date.now():0}if(tab==='chat')render();renderLearn()},()=>{});
+    const pt=Math.max(0,...others().map(i=>+((p[i]||{}).typing)||0));renderTask();if(pt!==typOld){typOld=pt;typAt=pt?Date.now():0}if(tab==='chat')render();renderLearn()},()=>{});
   onSnapshot(doc(fs,'rooms',R(),'meta','pin'),s=>{PIN=s.exists()?s.data():null;showPin()},()=>{});
   onSnapshot(collection(fs,'rooms',R(),'stickers'),s=>{STK=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>typeof k.img==='string').sort((a,b)=>(+b.at||0)-(+a.at||0));if(!$('#stray').hidden)renderTray()},()=>{});
   onSnapshot(memRef(),s=>{const t=s.exists()&&s.data().t;MEM=typeof t==='string'?t:'';renderLearn()},()=>{});
